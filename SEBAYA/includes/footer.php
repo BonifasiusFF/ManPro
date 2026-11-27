@@ -23,9 +23,12 @@
                 <h6 class="text-white fw-semibold mb-3">Tautan Cepat</h6>
                 <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
                     <li><a href="<?= BASE_URL ?>/index.php"><i class="bi bi-chevron-right me-1"></i> Beranda</a></li>
-                    <li><a href="<?= BASE_URL ?>/scholarships.php"><i class="bi bi-chevron-right me-1"></i> Katalog Beasiswa</a></li>
-                    <li><a href="<?= BASE_URL ?>/login.php"><i class="bi bi-chevron-right me-1"></i> Masuk Akun</a></li>
-                    <li><a href="<?= BASE_URL ?>/register.php"><i class="bi bi-chevron-right me-1"></i> Pendaftaran Mahasiswa</a></li>
+                    <?php if (is_logged_in()): ?>
+                        <li><a href="<?= BASE_URL ?>/scholarships.php"><i class="bi bi-chevron-right me-1"></i> Katalog Beasiswa</a></li>
+                    <?php else: ?>
+                        <li><a href="<?= BASE_URL ?>/login.php"><i class="bi bi-chevron-right me-1"></i> Masuk Akun</a></li>
+                        <li><a href="<?= BASE_URL ?>/register.php"><i class="bi bi-chevron-right me-1"></i> Pendaftaran Mahasiswa</a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
             

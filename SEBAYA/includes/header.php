@@ -47,11 +47,13 @@ $flash = get_flash();
                         <i class="bi bi-house me-1"></i> Beranda
                     </a>
                 </li>
-                <li class="nav-item">
-                    <a class="nav-link <?= $currentPage === 'scholarships.php' || $currentPage === 'scholarship_detail.php' ? 'active fw-bold' : '' ?>" href="<?= BASE_URL ?>/scholarships.php">
-                        <i class="bi bi-grid me-1"></i> Katalog Beasiswa
-                    </a>
-                </li>
+                <?php if ($user): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= $currentPage === 'scholarships.php' || $currentPage === 'scholarship_detail.php' ? 'active fw-bold' : '' ?>" href="<?= BASE_URL ?>/scholarships.php">
+                            <i class="bi bi-grid me-1"></i> Katalog Beasiswa
+                        </a>
+                    </li>
+                <?php endif; ?>
                 <?php if ($user && $user['role'] === 'mahasiswa'): ?>
                     <li class="nav-item">
                         <a class="nav-link <?= $currentPage === 'my_applications.php' || $currentPage === 'application_detail.php' ? 'active fw-bold' : '' ?>" href="<?= BASE_URL ?>/my_applications.php">
