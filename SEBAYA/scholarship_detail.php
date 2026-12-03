@@ -96,10 +96,39 @@ require_once __DIR__ . '/includes/header.php';
                     <?= e($scholarship['dokumen_wajib']) ?>
                 </div>
 
-                <div class="p-3 bg-primary-subtle rounded-4 text-primary small d-flex align-items-center gap-3">
+                <div class="p-3 bg-primary-subtle rounded-4 text-primary small d-flex align-items-center gap-3 mb-4">
                     <i class="bi bi-shield-check fs-2"></i>
                     <div>
                         <strong>Ketentuan Berkas:</strong> Berkas wajib diunggah dalam format PDF, JPG, atau PNG dengan ukuran maksimal 2.00 MB per berkas.
+                    </div>
+                </div>
+
+                <!-- Unduh Template Berkas -->
+                <h6 class="fw-bold text-dark mb-3"><i class="bi bi-download me-2 text-primary"></i>Unduh Template & Panduan Berkas</h6>
+                <div class="row g-2 small">
+                    <div class="col-md-6">
+                        <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Pernyataan_Bebas_Beasiswa.docx" download class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                            <span><i class="bi bi-file-earmark-word text-primary me-1"></i> Surat Pernyataan Bebas Beasiswa</span>
+                            <i class="bi bi-download"></i>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Keterangan_Tidak_Mampu_SKTM.docx" download class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                            <span><i class="bi bi-file-earmark-word text-primary me-1"></i> Format SKTM / Penghasilan Ortu</span>
+                            <i class="bi bi-download"></i>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="<?= BASE_URL ?>/uploads/templates/Template_Proposal_Riset_Tugas_Akhir.docx" download class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                            <span><i class="bi bi-file-earmark-word text-primary me-1"></i> Template Proposal Riset & RAB</span>
+                            <i class="bi bi-download"></i>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <a href="<?= BASE_URL ?>/uploads/templates/Panduan_Scan_Transkrip_dan_KTM.pdf" target="_blank" class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                            <span><i class="bi bi-file-earmark-pdf text-danger me-1"></i> Panduan Scan Transkrip & KTM</span>
+                            <i class="bi bi-eye"></i>
+                        </a>
                     </div>
                 </div>
             </div>

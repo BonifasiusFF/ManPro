@@ -313,6 +313,24 @@ require_once __DIR__ . '/includes/header.php';
                         <i class="bi bi-info-circle-fill me-1"></i> Batas ukuran maksimal setiap dokumen adalah <strong>2.00 MB</strong>. Format file yang diterima: <strong>PDF, JPG, PNG</strong>.
                     </div>
 
+                    <div class="p-3 bg-light rounded-3 border mb-3 small">
+                        <div class="fw-bold text-primary mb-2"><i class="bi bi-file-earmark-arrow-down me-1"></i> Belum punya format berkas? Unduh Template Resmi:</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Pernyataan_Bebas_Beasiswa.docx" download class="btn btn-sm btn-outline-primary py-1">
+                                <i class="bi bi-download me-1"></i> Surat Pernyataan
+                            </a>
+                            <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Keterangan_Tidak_Mampu_SKTM.docx" download class="btn btn-sm btn-outline-primary py-1">
+                                <i class="bi bi-download me-1"></i> Format SKTM
+                            </a>
+                            <a href="<?= BASE_URL ?>/uploads/templates/Template_Proposal_Riset_Tugas_Akhir.docx" download class="btn btn-sm btn-outline-primary py-1">
+                                <i class="bi bi-download me-1"></i> Proposal Riset
+                            </a>
+                            <a href="<?= BASE_URL ?>/uploads/templates/Panduan_Scan_Transkrip_dan_KTM.pdf" target="_blank" class="btn btn-sm btn-outline-secondary py-1">
+                                <i class="bi bi-eye me-1"></i> Panduan Scan
+                            </a>
+                        </div>
+                    </div>
+
                     <div class="mb-3">
                         <label for="doc_transkrip" class="form-label fw-semibold small">
                             1. Scan Transkrip Nilai Terakhir <span class="text-danger">*</span>
