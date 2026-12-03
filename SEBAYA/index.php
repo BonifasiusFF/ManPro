@@ -273,7 +273,7 @@ require_once __DIR__ . '/includes/header.php';
                         3
                     </div>
                     <h5 class="fw-bold mb-2">Verifikasi Berkas</h5>
-                    <p class="text-muted small mb-0">Tim pengelola memeriksa keabsahan dokumen dan memberikan catatan jika diperlukan perbaikan.</p>
+                    <p class="text-muted small mb-0">Tim pengelola memeriksa keabsahan dokumen dan melakukan seleksi kelayakan berkas.</p>
                 </div>
             </div>
             <div class="col-md-3">
