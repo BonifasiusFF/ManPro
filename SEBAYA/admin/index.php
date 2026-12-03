@@ -141,14 +141,6 @@ require_once __DIR__ . '/../includes/header.php';
 
                     <div class="col-md col-6">
                         <div class="p-3 bg-light rounded-3 border">
-                            <span class="badge bg-danger px-2 py-1 mb-2">Perlu Perbaikan</span>
-                            <h4 class="fw-bold mb-0 text-danger"><?= (int)$appStats['count_perbaikan'] ?></h4>
-                            <small class="text-muted">Menunggu Revisi Mhs</small>
-                        </div>
-                    </div>
-
-                    <div class="col-md col-6">
-                        <div class="p-3 bg-light rounded-3 border">
                             <span class="badge bg-success px-2 py-1 mb-2">Diterima</span>
                             <h4 class="fw-bold mb-0 text-success"><?= (int)$appStats['count_diterima'] ?></h4>
                             <small class="text-muted">Lolos Verifikasi</small>

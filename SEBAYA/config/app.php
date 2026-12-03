@@ -97,8 +97,6 @@ function status_badge(string $status): string {
             return '<span class="badge bg-primary px-3 py-2"><i class="bi bi-send-check me-1"></i> Terkirim</span>';
         case 'Sedang Ditinjau':
             return '<span class="badge bg-warning text-dark px-3 py-2"><i class="bi bi-hourglass-split me-1"></i> Sedang Ditinjau</span>';
-        case 'Perlu Perbaikan':
-            return '<span class="badge bg-danger px-3 py-2"><i class="bi bi-exclamation-triangle me-1"></i> Perlu Perbaikan</span>';
         case 'Diterima':
             return '<span class="badge bg-success px-3 py-2"><i class="bi bi-check-circle me-1"></i> Diterima</span>';
         case 'Ditolak':

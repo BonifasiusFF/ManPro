@@ -57,90 +57,6 @@ $history = $histStmt->fetchAll();
 $isClosed = strtotime($app['tanggal_tutup']) < strtotime(date('Y-m-d'));
 $errors = [];
 
-// Penanganan UC-09: Mahasiswa mengirim perbaikan pengajuan saat status 'Perlu Perbaikan' (BR-07)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_resubmit']) && $user['role'] === 'mahasiswa') {
-    if (!verify_csrf()) {
-        $errors[] = 'Token keamanan tidak valid. Silakan coba lagi.';
-    } elseif ($app['status'] !== 'Perlu Perbaikan') {
-        $errors[] = 'Pengajuan ini tidak dalam status Perlu Perbaikan.';
-    } elseif ($isClosed) {
-        $errors[] = 'Batas waktu pendaftaran untuk program beasiswa ini telah lewat, perbaikan tidak dapat dikirim.';
-    } else {
-        $catatan_perbaikan = trim($_POST['catatan_perbaikan'] ?? '');
-        $alasan_update = trim($_POST['alasan_pengajuan'] ?? $app['alasan_pengajuan']);
-        
-        $allowedExtensions = ['pdf', 'jpg', 'jpeg', 'png'];
-        $maxFileSize = 2 * 1024 * 1024; // 2MB
-
-        $db->beginTransaction();
-        try {
-            // Upload dokumen perbaikan baru bila ada file yang diunggah
-            if (!empty($_FILES['doc_perbaikan']['name']) && $_FILES['doc_perbaikan']['error'] === UPLOAD_ERR_OK) {
-                $file = $_FILES['doc_perbaikan'];
-                $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-
-                if (!in_array($ext, $allowedExtensions)) {
-                    throw new Exception("Berkas perbaikan harus berformat PDF, JPG, atau PNG.");
-                }
-                if ($file['size'] > $maxFileSize) {
-                    throw new Exception("Ukuran berkas perbaikan melebihi batas maksimal 2.00 MB.");
-                }
-
-                $uploadDir = __DIR__ . '/uploads/documents/';
-                $safeFileName = 'app_' . $appId . '_revised_' . time() . '.' . $ext;
-                $targetPath = $uploadDir . $safeFileName;
-
-                if (move_uploaded_file($file['tmp_name'], $targetPath)) {
-                    $insertDoc = $db->prepare("
-                        INSERT INTO application_documents (application_id, jenis_dokumen, nama_file, lokasi_file, tipe_file, ukuran_file, uploaded_at)
-                        VALUES (:aid, :jenis, :nama, :lokasi, :tipe, :ukuran, NOW())
-                    ");
-                    $jenisDok = !empty($_POST['jenis_dokumen_perbaikan']) ? trim($_POST['jenis_dokumen_perbaikan']) : 'Dokumen Perbaikan Revisi';
-                    $insertDoc->execute([
-                        ':aid'    => $appId,
-                        ':jenis'  => $jenisDok,
-                        ':nama'   => $file['name'],
-                        ':lokasi' => $safeFileName,
-                        ':tipe'   => $file['type'],
-                        ':ukuran' => $file['size']
-                    ]);
-                }
-            }
-
-            // Update status kembali ke 'Terkirim' (BR-07)
-            $updateStmt = $db->prepare("
-                UPDATE applications 
-                SET status = 'Terkirim', alasan_pengajuan = :alasan, updated_at = NOW() 
-                WHERE id = :aid
-            ");
-            $updateStmt->execute([
-                ':alasan' => $alasan_update,
-                ':aid'    => $appId
-            ]);
-
-            // Catat ke riwayat perubahan status
-            $histInsert = $db->prepare("
-                INSERT INTO application_status_history (application_id, status_lama, status_baru, catatan, changed_at)
-                VALUES (:aid, 'Perlu Perbaikan', 'Terkirim', :catatan, NOW())
-            ");
-            $logCatatan = 'Mahasiswa mengirim ulang berkas perbaikan. ' . (!empty($catatan_perbaikan) ? 'Catatan: ' . $catatan_perbaikan : '');
-            $histInsert->execute([
-                ':aid'     => $appId,
-                ':catatan' => $logCatatan
-            ]);
-
-            $db->commit();
-            set_flash('success', 'Perbaikan berhasil dikirim ulang! Status pengajuan kini kembali "Terkirim" untuk diperiksa admin.');
-            header('Location: ' . BASE_URL . '/application_detail.php?id=' . $appId);
-            exit;
-
-        } catch (Exception $e) {
-            $db->rollBack();
-            $errors[] = 'Gagal mengirim perbaikan: ' . $e->getMessage();
-        }
-    }
-}
-
 $pageTitle = 'Status Pengajuan - ' . $app['nama_program'];
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -186,30 +102,7 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 
     <!-- Status Banner Alert -->
-    <?php if ($app['status'] === 'Perlu Perbaikan'): ?>
-        <div class="alert alert-warning border-warning p-4 rounded-3 shadow-sm mb-4">
-            <div class="d-flex gap-3">
-                <i class="bi bi-exclamation-triangle-fill fs-2 text-warning"></i>
-                <div>
-                    <h5 class="fw-bold text-dark mb-1">Pengajuan Membutuhkan Perbaikan / Kelengkapan Berkas</h5>
-                    <p class="mb-2 text-dark">
-                        Admin verifikator telah memeriksa berkas Anda dan meminta perbaikan data atau unggahan dokumen baru.
-                    </p>
-                    <div class="p-3 bg-white rounded border border-warning-subtle text-dark small mb-3">
-                        <strong>Catatan Resmi Pengelola:</strong><br>
-                        <i class="bi bi-chat-quote-fill text-muted me-1"></i> <?= e($app['catatan_admin'] ?: 'Mohon periksa dan lengkapi berkas yang dipersyaratkan.') ?>
-                    </div>
-                    <?php if ($user['role'] === 'mahasiswa' && !$isClosed): ?>
-                        <a href="#formPerbaikanSection" class="btn btn-warning fw-bold btn-sm">
-                            <i class="bi bi-pencil-square me-1"></i> Lengkapi Berkas / Kirim Ulang Perbaikan
-                        </a>
-                    <?php elseif ($isClosed): ?>
-                        <span class="badge bg-secondary">Batas waktu program beasiswa telah berakhir.</span>
-                    <?php endif; ?>
-                </div>
-            </div>
-        </div>
-    <?php elseif ($app['status'] === 'Diterima'): ?>
+    <?php if ($app['status'] === 'Diterima'): ?>
         <div class="alert alert-success border-success p-4 rounded-3 shadow-sm mb-4">
             <div class="d-flex gap-3">
                 <i class="bi bi-check-circle-fill fs-2 text-success"></i>
@@ -333,48 +226,6 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="text-muted small">Belum ada dokumen yang tercatat.</div>
                 <?php endif; ?>
             </div>
-
-            <!-- Form Perbaikan Berkas (Hanya Tampil Jika Status 'Perlu Perbaikan') -->
-            <?php if ($app['status'] === 'Perlu Perbaikan' && $user['role'] === 'mahasiswa' && !$isClosed): ?>
-                <div class="card card-sebaya p-4 mb-4 border-warning shadow-sm" id="formPerbaikanSection">
-                    <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">
-                        <i class="bi bi-pencil-square text-warning me-2"></i> Formulir Perbaikan Pengajuan (UC-09)
-                    </h5>
-                    <p class="text-muted small mb-3">
-                        Silakan perbarui alasan motivasi dan unggah berkas yang diminta oleh pengelola beasiswa. Setelah dikirim, status akan otomatis kembali menjadi <strong>"Terkirim"</strong> untuk ditinjau ulang.
-                    </p>
-
-                    <form method="POST" action="" enctype="multipart/form-data">
-                        <?= csrf_field() ?>
-                        <input type="hidden" name="action_resubmit" value="1">
-
-                        <div class="mb-3">
-                            <label for="alasan_pengajuan" class="form-label fw-semibold small">Perbarui Alasan / Keterangan Tambahan</label>
-                            <textarea class="form-control" id="alasan_pengajuan" name="alasan_pengajuan" rows="3" required><?= e($app['alasan_pengajuan']) ?></textarea>
-                        </div>
-
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label for="jenis_dokumen_perbaikan" class="form-label fw-semibold small">Jenis Berkas yang Diunggah Ulang</label>
-                                <input type="text" class="form-control" id="jenis_dokumen_perbaikan" name="jenis_dokumen_perbaikan" placeholder="Contoh: SKTM Legalisir 2026 / Transkrip Revisi">
-                            </div>
-                            <div class="col-md-6">
-                                <label for="doc_perbaikan" class="form-label fw-semibold small">Pilih File Baru (PDF/JPG/PNG, Max 2MB)</label>
-                                <input type="file" class="form-control validate-file" id="doc_perbaikan" name="doc_perbaikan" accept=".pdf,.jpg,.jpeg,.png">
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="catatan_perbaikan" class="form-label fw-semibold small">Catatan Mahasiswa untuk Verifikator</label>
-                            <input type="text" class="form-control" id="catatan_perbaikan" name="catatan_perbaikan" placeholder="Contoh: Saya telah mengunggah SKTM berstempel basah kelurahan terbaru sesuai arahan.">
-                        </div>
-
-                        <button type="submit" class="btn btn-warning fw-bold px-4 py-2">
-                            <i class="bi bi-send-check me-1"></i> Kirim Ulang Perbaikan Pengajuan
-                        </button>
-                    </form>
-                </div>
-            <?php endif; ?>
 
         </div>
 

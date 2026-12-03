@@ -103,7 +103,6 @@ require_once __DIR__ . '/../includes/header.php';
                             <option value="">Semua Status</option>
                             <option value="Terkirim" <?= $statusFilter === 'Terkirim' ? 'selected' : '' ?>>Terkirim</option>
                             <option value="Sedang Ditinjau" <?= $statusFilter === 'Sedang Ditinjau' ? 'selected' : '' ?>>Sedang Ditinjau</option>
-                            <option value="Perlu Perbaikan" <?= $statusFilter === 'Perlu Perbaikan' ? 'selected' : '' ?>>Perlu Perbaikan</option>
                             <option value="Diterima" <?= $statusFilter === 'Diterima' ? 'selected' : '' ?>>Diterima</option>
                             <option value="Ditolak" <?= $statusFilter === 'Ditolak' ? 'selected' : '' ?>>Ditolak</option>
                         </select>

@@ -112,39 +112,9 @@ require_once __DIR__ . '/includes/header.php';
                     Belum memiliki akun mahasiswa? <a href="<?= BASE_URL ?>/register.php" class="fw-bold text-primary text-decoration-none">Daftar Akun Baru</a>
                 </div>
 
-                <!-- Demo Credentials Box -->
-                <div class="mt-4 p-3 bg-light rounded-4 border border-light-subtle small">
-                    <div class="fw-bold text-secondary mb-2 d-flex align-items-center gap-1">
-                        <i class="bi bi-info-circle-fill text-primary"></i> Akun Uji Coba Demo:
-                    </div>
-                    <div class="d-flex flex-column gap-2">
-                        <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded-3 border">
-                            <div>
-                                <span class="badge bg-primary">Admin</span>
-                                <span class="ms-1 fw-semibold">admin@sebaya.ac.id</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-primary py-1 px-2 rounded-pill" onclick="fillLogin('admin@sebaya.ac.id', 'admin123')">Gunakan</button>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center bg-white p-2 rounded-3 border">
-                            <div>
-                                <span class="badge bg-success">Mahasiswa</span>
-                                <span class="ms-1 fw-semibold">mahasiswa@sebaya.ac.id</span>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-outline-success py-1 px-2 rounded-pill" onclick="fillLogin('mahasiswa@sebaya.ac.id', 'mhs123')">Gunakan</button>
-                        </div>
-                    </div>
-                </div>
-
             </div>
         </div>
     </div>
 </div>
-
-<script>
-function fillLogin(email, pass) {
-    document.getElementById('email').value = email;
-    document.getElementById('password').value = pass;
-}
-</script>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

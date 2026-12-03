@@ -59,15 +59,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_status'
         $statusBaru = trim($_POST['status'] ?? '');
         $catatanAdmin = trim($_POST['catatan_admin'] ?? '');
 
-        $validStatuses = ['Terkirim', 'Sedang Ditinjau', 'Perlu Perbaikan', 'Diterima', 'Ditolak'];
+        $validStatuses = ['Terkirim', 'Sedang Ditinjau', 'Diterima', 'Ditolak'];
         if (!in_array($statusBaru, $validStatuses)) {
             $errors[] = 'Status yang dipilih tidak valid.';
         }
 
-        // Aturan transisi status (Section 2.10)
-        if ($statusBaru === 'Perlu Perbaikan' && empty($catatanAdmin)) {
-            $errors[] = 'Status "Perlu Perbaikan" wajib disertai catatan yang menjelaskan bagian yang perlu diperbaiki oleh mahasiswa.';
-        }
+        // Aturan transisi status
         if ($statusBaru === 'Ditolak' && empty($catatanAdmin)) {
             $errors[] = 'Status "Ditolak" wajib disertai catatan alasan penolakan bagi mahasiswa.';
         }
@@ -270,9 +267,6 @@ require_once __DIR__ . '/../includes/header.php';
                             <option value="Sedang Ditinjau" <?= $app['status'] === 'Sedang Ditinjau' ? 'selected' : '' ?>>
                                 Sedang Ditinjau (Pemeriksaan Berkas)
                             </option>
-                            <option value="Perlu Perbaikan" <?= $app['status'] === 'Perlu Perbaikan' ? 'selected' : '' ?>>
-                                Perlu Perbaikan (Minta Mahasiswa Revisi)
-                            </option>
                             <option value="Diterima" <?= $app['status'] === 'Diterima' ? 'selected' : '' ?>>
                                 Diterima (Lolos Seleksi Administrasi)
                             </option>
@@ -283,12 +277,12 @@ require_once __DIR__ . '/../includes/header.php';
                                 Terkirim (Antrean Awal)
                             </option>
                         </select>
-                        <div class="form-text small">Status "Perlu Perbaikan" dan "Ditolak" wajib menyertakan catatan penjelasan.</div>
+                        <div class="form-text small">Status "Ditolak" wajib menyertakan catatan penjelasan.</div>
                     </div>
 
                     <div class="mb-4">
                         <label for="catatan_admin" class="form-label fw-semibold small">Catatan Pemeriksa / Instruksi untuk Mahasiswa</label>
-                        <textarea class="form-control" id="catatan_admin" name="catatan_admin" rows="4" placeholder="Tuliskan catatan verifikasi berkas, bagian yang perlu diperbaiki, atau alasan penolakan..."><?= e($app['catatan_admin']) ?></textarea>
+                        <textarea class="form-control" id="catatan_admin" name="catatan_admin" rows="4" placeholder="Tuliskan catatan verifikasi berkas atau alasan penolakan..."><?= e($app['catatan_admin']) ?></textarea>
                     </div>
 
                     <button type="submit" class="btn btn-primary-sebaya w-100 py-2">
