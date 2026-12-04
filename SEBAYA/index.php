@@ -7,13 +7,16 @@ $pageTitle = 'Beranda - Portal Beasiswa Universitas';
 
 $db = get_db();
 
-// Ambil program beasiswa yang sedang dipublikasikan (terbaru)
-$stmt = $db->query("
+// Ambil program beasiswa aktif yang paling mendekati masa tutup pendaftaran
+$todayStr = date('Y-m-d');
+$stmt = $db->prepare("
     SELECT * FROM scholarships 
     WHERE status_publikasi = 'dipublikasikan' 
-    ORDER BY id DESC 
+      AND tanggal_tutup >= :today
+    ORDER BY tanggal_tutup ASC, id ASC 
     LIMIT 3
 ");
+$stmt->execute([':today' => $todayStr]);
 $featuredScholarships = $stmt->fetchAll();
 
 // Ambil statistik ringkas
@@ -161,37 +164,96 @@ require_once __DIR__ . '/includes/header.php';
     </div>
 </section>
 
-<!-- Program Beasiswa Unggulan -->
+<!-- Program Beasiswa Paling Mendekati Masa Tutup -->
 <section class="container py-5 my-3">
-    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
         <div>
-            <span class="text-primary fw-bold text-uppercase small" style="letter-spacing: 1px;">Pilihan Terbaik</span>
-            <h2 class="fw-bold mb-0 text-dark">Program Beasiswa Terbaru</h2>
+            <span class="text-danger fw-bold text-uppercase small" style="letter-spacing: 1px;">
+                <i class="bi bi-hourglass-split me-1"></i> Segera Berakhir
+            </span>
+            <h2 class="fw-bold mb-1 text-dark">Beasiswa Mendekati Masa Tutup</h2>
+            <p class="text-muted small mb-0">Program beasiswa aktif yang batas waktu pendaftarannya paling dekat.</p>
         </div>
         <a href="<?= BASE_URL ?>/scholarships.php" class="btn btn-outline-sebaya btn-sm px-3">
             Lihat Semua Program <i class="bi bi-arrow-right ms-1"></i>
         </a>
     </div>
 
+    <?php if (!empty($featuredScholarships)): ?>
+        <?php
+        $todayDate = new DateTimeImmutable($todayStr);
+        $mostUrgent = $featuredScholarships[0];
+        $urgentCloseDate = new DateTimeImmutable(date('Y-m-d', strtotime($mostUrgent['tanggal_tutup'])));
+        $urgentDaysLeft = (int)$todayDate->diff($urgentCloseDate)->format('%r%a');
+        $urgentCountdownText = $urgentDaysLeft === 0 ? 'Tutup Hari Ini!' : "Sisa {$urgentDaysLeft} Hari Lagi";
+        ?>
+        <!-- Sorotan Beasiswa Paling Mendekati Tutup -->
+        <div class="card card-sebaya border-0 shadow-sm p-4 mb-4" style="background: linear-gradient(135deg, #fff7ed 0%, #ffffff 55%, #eff6ff 100%); border-left: 5px solid #f59e0b !important;">
+            <div class="row align-items-center g-3">
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                        <span class="badge bg-danger text-white px-3 py-2">
+                            <i class="bi bi-alarm-fill me-1"></i> Paling Mendekati Masa Tutup
+                        </span>
+                        <span class="badge bg-warning text-dark px-3 py-2 fw-bold">
+                            <i class="bi bi-clock-history me-1"></i> <?= e($urgentCountdownText) ?>
+                        </span>
+                        <span class="badge-category">
+                            <i class="bi bi-tag-fill"></i> <?= e($mostUrgent['kategori']) ?>
+                        </span>
+                    </div>
+                    <h4 class="fw-bold text-primary mb-1">
+                        <a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $mostUrgent['id'] ?>" class="text-decoration-none text-primary">
+                            <?= e($mostUrgent['nama_program']) ?>
+                        </a>
+                    </h4>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-building me-1"></i> <?= e($mostUrgent['penyelenggara']) ?>
+                        &bull; <i class="bi bi-cash-stack text-success ms-1 me-1"></i> <strong><?= e($mostUrgent['nominal_bantuan'] ?: 'Sesuai Ketentuan') ?></strong>
+                        &bull; <i class="bi bi-people text-primary ms-1 me-1"></i> Kuota <?= (int)$mostUrgent['kuota'] ?> Mahasiswa
+                    </p>
+                    <p class="text-secondary small mb-0">
+                        <i class="bi bi-calendar-event-fill text-danger me-1"></i> Batas akhir pendaftaran: <strong class="text-danger"><?= format_date($mostUrgent['tanggal_tutup']) ?></strong>
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $mostUrgent['id'] ?>" class="btn btn-primary-sebaya px-4 py-3 fw-bold">
+                        <i class="bi bi-send-fill me-2"></i> Ajukan Sebelum Tutup
+                    </a>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+
     <div class="row g-4">
         <?php if (!empty($featuredScholarships)): ?>
-            <?php foreach ($featuredScholarships as $item): ?>
+            <?php foreach ($featuredScholarships as $idx => $item): ?>
                 <?php
-                $isClosed = strtotime($item['tanggal_tutup']) < strtotime(date('Y-m-d'));
+                $closeDate = new DateTimeImmutable(date('Y-m-d', strtotime($item['tanggal_tutup'])));
+                $daysLeft = (int)$todayDate->diff($closeDate)->format('%r%a');
+                if ($daysLeft === 0) {
+                    $countdownLabel = 'Tutup Hari Ini!';
+                    $countdownClass = 'bg-danger text-white';
+                } elseif ($daysLeft <= 7) {
+                    $countdownLabel = "Sisa {$daysLeft} Hari";
+                    $countdownClass = 'bg-danger-subtle text-danger border border-danger-subtle';
+                } elseif ($daysLeft <= 30) {
+                    $countdownLabel = "Sisa {$daysLeft} Hari";
+                    $countdownClass = 'bg-warning-subtle text-dark border border-warning-subtle';
+                } else {
+                    $countdownLabel = "Sisa {$daysLeft} Hari";
+                    $countdownClass = 'bg-success-subtle text-success border border-success-subtle';
+                }
                 ?>
                 <div class="col-lg-4 col-md-6">
                     <div class="card card-sebaya h-100 d-flex flex-column p-4 border-0">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
                             <span class="badge-category">
                                 <i class="bi bi-tag-fill"></i> <?= e($item['kategori']) ?>
                             </span>
-                            <?php if ($isClosed): ?>
-                                <span class="badge bg-secondary-subtle text-secondary border">Telah Ditutup</span>
-                            <?php else: ?>
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">
-                                    <i class="bi bi-clock me-1"></i> Buka s.d <?= format_date($item['tanggal_tutup']) ?>
-                                </span>
-                            <?php endif; ?>
+                            <span class="badge <?= $countdownClass ?>">
+                                <i class="bi bi-clock me-1"></i> <?= e($countdownLabel) ?>
+                            </span>
                         </div>
 
                         <h5 class="fw-bold text-primary mb-2">
@@ -219,8 +281,8 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <div class="pt-3 border-top d-flex justify-content-between align-items-center mt-auto">
-                            <small class="text-muted">
-                                <i class="bi bi-calendar3 me-1"></i> <?= format_date($item['tanggal_tutup']) ?>
+                            <small class="<?= $idx === 0 || $daysLeft <= 7 ? 'text-danger fw-semibold' : 'text-muted' ?>">
+                                <i class="bi bi-calendar3 me-1"></i> Tutup: <?= format_date($item['tanggal_tutup']) ?>
                             </small>
                             <a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $item['id'] ?>" class="btn btn-primary-sebaya btn-sm px-3">
                                 Detail & Ajukan <i class="bi bi-chevron-right ms-1"></i>
@@ -232,7 +294,7 @@ require_once __DIR__ . '/includes/header.php';
         <?php else: ?>
             <div class="col-12">
                 <div class="alert alert-info text-center py-4 rounded-4">
-                    Saat ini belum ada program beasiswa yang dipublikasikan.
+                    Saat ini belum ada program beasiswa yang sedang dibuka pendaftarannya.
                 </div>
             </div>
         <?php endif; ?>

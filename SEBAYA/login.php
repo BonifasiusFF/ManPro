@@ -4,12 +4,7 @@ require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/config/auth.php';
 
 if (is_logged_in()) {
-    $user = current_user();
-    if ($user['role'] === 'admin') {
-        header('Location: ' . BASE_URL . '/admin/index.php');
-    } else {
-        header('Location: ' . BASE_URL . '/scholarships.php');
-    }
+    header('Location: ' . BASE_URL . '/index.php');
     exit;
 }
 
@@ -45,12 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     login_user($user);
                     set_flash('success', 'Selamat datang kembali, ' . $user['nama_lengkap'] . '!');
-
-                    if ($user['role'] === 'admin') {
-                        header('Location: ' . BASE_URL . '/admin/index.php');
-                    } else {
-                        header('Location: ' . BASE_URL . '/scholarships.php');
-                    }
+                    header('Location: ' . BASE_URL . '/index.php');
                     exit;
                 }
             } else {

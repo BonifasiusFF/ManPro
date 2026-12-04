@@ -4,7 +4,7 @@ require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/config/auth.php';
 
 if (is_logged_in()) {
-    header('Location: ' . BASE_URL . '/scholarships.php');
+    header('Location: ' . BASE_URL . '/index.php');
     exit;
 }
 
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ];
                 login_user($newUser);
                 set_flash('success', 'Pendaftaran akun mahasiswa berhasil! Selamat datang di SEBAYA.');
-                header('Location: ' . BASE_URL . '/scholarships.php');
+                header('Location: ' . BASE_URL . '/index.php');
                 exit;
             }
         }
