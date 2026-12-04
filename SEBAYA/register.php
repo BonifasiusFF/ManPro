@@ -140,11 +140,15 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="fakultas" class="form-label fw-semibold small">Fakultas <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="fakultas" name="fakultas" value="<?= e($fakultas) ?>" placeholder="Contoh: Fakultas Ilmu Komputer" required>
+                            <select class="form-select" id="fakultas" name="fakultas" required>
+                                <option value="">-- Pilih Fakultas --</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
                             <label for="prodi" class="form-label fw-semibold small">Program Studi <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="prodi" name="prodi" value="<?= e($prodi) ?>" placeholder="Contoh: Teknik Informatika" required>
+                            <select class="form-select" id="prodi" name="prodi" required disabled>
+                                <option value="">-- Pilih Fakultas Terlebih Dahulu --</option>
+                            </select>
                         </div>
                     </div>
 
@@ -180,4 +184,66 @@ require_once __DIR__ . '/includes/header.php';
 </div>
 
 <?php require_once __DIR__ . '/includes/footer.php'; ?>
+<script>
+(function() {
+    const dataProdi = {
+        "Fakultas Ilmu Komputer": ["Teknik Informatika", "Sistem Informasi", "Ilmu Komputer", "Desain Komunikasi Visual"],
+        "Fakultas Ekonomi dan Bisnis": ["Manajemen", "Akuntansi", "Ekonomi Pembangunan", "Bisnis Digital"],
+        "Fakultas Teknik": ["Teknik Elektro", "Teknik Sipil", "Teknik Mesin", "Arsitektur", "Teknik Industri"],
+        "Fakultas Kedokteran": ["Kedokteran Umum", "Ilmu Keperawatan", "Farmasi", "Kesehatan Masyarakat"],
+        "Fakultas Hukum": ["Ilmu Hukum"],
+        "Fakultas Ilmu Sosial & Politik": ["Ilmu Komunikasi", "Hubungan Internasional", "Administrasi Publik", "Sosiologi"],
+        "Fakultas Matematika & IPA": ["Statistika", "Matematika", "Biologi", "Kimia", "Fisika"],
+        "Fakultas Pertanian": ["Agroteknologi", "Agribisnis", "Teknologi Pangan"],
+        "Fakultas Psikologi": ["Psikologi"],
+        "Fakultas Ilmu Budaya": ["Sastra Inggris", "Sastra Indonesia", "Sejarah"]
+    };
+
+    const fakSelect = document.getElementById('fakultas');
+    const prodiSelect = document.getElementById('prodi');
+    const oldFak = <?= json_encode($fakultas) ?>;
+    const oldProdi = <?= json_encode($prodi) ?>;
+
+    Object.keys(dataProdi).forEach(fak => {
+        const opt = document.createElement('option');
+        opt.value = fak;
+        opt.textContent = fak;
+        if (fak === oldFak) opt.selected = true;
+        fakSelect.appendChild(opt);
+    });
+
+    function populateProdi(selectedFak, selectedProdi = '') {
+        prodiSelect.innerHTML = '';
+        if (!selectedFak || !dataProdi[selectedFak]) {
+            prodiSelect.disabled = true;
+            const opt = document.createElement('option');
+            opt.value = '';
+            opt.textContent = '-- Pilih Fakultas Terlebih Dahulu --';
+            prodiSelect.appendChild(opt);
+            return;
+        }
+        prodiSelect.disabled = false;
+        const defOpt = document.createElement('option');
+        defOpt.value = '';
+        defOpt.textContent = '-- Pilih Program Studi --';
+        prodiSelect.appendChild(defOpt);
+
+        dataProdi[selectedFak].forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p;
+            opt.textContent = p;
+            if (p === selectedProdi) opt.selected = true;
+            prodiSelect.appendChild(opt);
+        });
+    }
+
+    fakSelect.addEventListener('change', function() {
+        populateProdi(this.value);
+    });
+
+    if (oldFak) {
+        populateProdi(oldFak, oldProdi);
+    }
+})();
+</script>
 
