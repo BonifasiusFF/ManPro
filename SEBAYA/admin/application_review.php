@@ -114,23 +114,31 @@ $pageTitle = 'Pemeriksaan Pengajuan #' . $app['id'];
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="bg-light py-4 border-bottom mb-4">
-    <div class="container">
+<!-- Header Banner -->
+<div class="py-5 mb-4" style="background: linear-gradient(135deg, #091a38 0%, #0f2b5c 60%, #1e3a8a 100%); color: white; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="container py-2">
         <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small mb-2">
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/index.php">Panel Admin</a></li>
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/applications.php">Daftar Pengajuan</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Verifikasi Pengajuan #APP-<?= str_pad($app['id'], 5, '0', STR_PAD_LEFT) ?></li>
+            <ol class="breadcrumb small mb-3">
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/index.php" class="text-white-50 text-decoration-none">Panel Admin</a></li>
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/applications.php" class="text-white-50 text-decoration-none">Daftar Pengajuan</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">Verifikasi #APP-<?= str_pad($app['id'], 5, '0', STR_PAD_LEFT) ?></li>
             </ol>
         </nav>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <span class="badge bg-primary px-3 py-1 mb-1">Verifikasi Berkas Mahasiswa</span>
-                <h2 class="fw-bold text-primary mb-1">Pemeriksaan Pengajuan: <?= e($app['nama_lengkap']) ?></h2>
-                <p class="text-muted mb-0">Program: <strong><?= e($app['nama_program']) ?></strong> &bull; NIM: <?= e($app['nim']) ?></p>
+                <span class="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill small mb-2 d-inline-block">
+                    <i class="bi bi-shield-check text-warning me-1"></i> Verifikasi Berkas Mahasiswa
+                </span>
+                <h2 class="display-6 fw-bold mb-2 text-white">Pemeriksaan: <?= e($app['nama_lengkap']) ?></h2>
+                <p class="text-white-50 lead fs-6 mb-0">
+                    <i class="bi bi-award me-1"></i> Program: <strong class="text-white"><?= e($app['nama_program']) ?></strong>
+                    &bull; NIM: <strong class="text-white"><?= e($app['nim']) ?></strong>
+                    &bull; Diajukan: <?= format_date($app['submitted_at'], true) ?>
+                </p>
             </div>
-            <div>
-                <span class="fs-6"><?= status_badge($app['status']) ?></span>
+            <div class="text-md-end">
+                <div class="fs-6 mb-2"><?= status_badge($app['status']) ?></div>
+                <small class="text-white-50 d-block">ID #APP-<?= str_pad($app['id'], 5, '0', STR_PAD_LEFT) ?></small>
             </div>
         </div>
     </div>
@@ -139,7 +147,7 @@ require_once __DIR__ . '/../includes/header.php';
 <div class="container pb-5">
 
     <?php if (!empty($errors)): ?>
-        <div class="alert alert-danger alert-dismissible fade show mb-4 small" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4 small" role="alert">
             <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Perhatian:</h6>
             <ul class="mb-0 ps-3">
                 <?php foreach ($errors as $err): ?>
@@ -154,56 +162,82 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Kolom Kiri: Detail Pelamar & Berkas -->
         <div class="col-lg-7">
             <!-- Profil Mahasiswa & Data Akademik -->
-            <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                    <i class="bi bi-person-lines-fill me-2"></i> Data Pelamar & Akademik
+            <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                    <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-person-lines-fill"></i></span>
+                    <span>Data Pelamar & Akademik</span>
                 </h5>
 
-                <div class="row g-3 small mb-3">
+                <div class="row g-3 small mb-4">
                     <div class="col-md-6">
-                        <span class="text-muted d-block">Nama Lengkap</span>
-                        <strong class="text-dark fs-6"><?= e($app['nama_lengkap']) ?></strong>
+                        <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                            <span class="text-muted d-block mb-1"><i class="bi bi-person me-1 text-primary"></i> Nama Lengkap</span>
+                            <strong class="text-dark fs-6"><?= e($app['nama_lengkap']) ?></strong>
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <span class="text-muted d-block">NIM</span>
-                        <strong class="text-dark fs-6"><?= e($app['nim']) ?></strong>
+                        <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                            <span class="text-muted d-block mb-1"><i class="bi bi-card-heading me-1 text-primary"></i> NIM</span>
+                            <strong class="text-dark fs-6"><?= e($app['nim']) ?></strong>
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <span class="text-muted d-block">Fakultas / Program Studi</span>
-                        <span class="text-dark fw-semibold"><?= e($app['fakultas']) ?> &bull; <?= e($app['prodi']) ?></span>
+                        <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                            <span class="text-muted d-block mb-1"><i class="bi bi-bank me-1 text-primary"></i> Fakultas / Program Studi</span>
+                            <strong class="text-dark"><?= e($app['fakultas']) ?> &bull; <?= e($app['prodi']) ?></strong>
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <span class="text-muted d-block">Kontak Pemohon</span>
-                        <span class="text-dark fw-semibold"><?= e($app['email']) ?> (<?= e($app['no_hp']) ?>)</span>
+                        <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                            <span class="text-muted d-block mb-1"><i class="bi bi-envelope me-1 text-primary"></i> Kontak Pemohon</span>
+                            <strong class="text-dark d-block"><?= e($app['email']) ?></strong>
+                            <small class="text-muted"><i class="bi bi-whatsapp text-success me-1"></i><?= e($app['no_hp']) ?></small>
+                        </div>
                     </div>
                 </div>
 
-                <div class="row g-3 small p-3 bg-light rounded-3 mb-3">
+                <!-- Ringkasan Nilai & Ekonomi -->
+                <div class="row g-3 mb-4">
                     <div class="col-md-4">
-                        <span class="text-muted d-block">IPK Pelamar</span>
-                        <span class="fw-bold fs-5 text-primary"><?= number_format($app['ipk'], 2) ?></span>
+                        <div class="p-3 rounded-4 bg-primary-subtle bg-opacity-50 border border-primary-subtle h-100 d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-white text-primary p-2 d-flex shadow-xs"><i class="bi bi-mortarboard-fill fs-5"></i></div>
+                            <div>
+                                <small class="text-muted d-block">IPK Pelamar</small>
+                                <span class="fw-bold fs-5 text-primary"><?= number_format($app['ipk'], 2) ?></span>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-md-4">
-                        <span class="text-muted d-block">Semester</span>
-                        <span class="fw-bold fs-5 text-dark">Semester <?= (int)$app['semester'] ?></span>
+                        <div class="p-3 rounded-4 bg-light border border-light-subtle h-100 d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-warning-subtle text-warning p-2 d-flex"><i class="bi bi-journal-bookmark-fill fs-5"></i></div>
+                            <div>
+                                <small class="text-muted d-block">Semester</small>
+                                <span class="fw-bold fs-5 text-dark">Sem. <?= (int)$app['semester'] ?></span>
+                            </div>
+                        </div>
                     </div>
                     <div class="col-md-4">
-                        <span class="text-muted d-block">Penghasilan Orang Tua</span>
-                        <span class="fw-bold text-dark"><?= e($app['penghasilan_ortu'] ?: '-') ?></span>
+                        <div class="p-3 rounded-4 bg-light border border-light-subtle h-100 d-flex align-items-center gap-3">
+                            <div class="rounded-circle bg-success-subtle text-success p-2 d-flex"><i class="bi bi-cash-stack fs-5"></i></div>
+                            <div>
+                                <small class="text-muted d-block">Penghasilan Ortu</small>
+                                <span class="fw-bold text-dark small"><?= e($app['penghasilan_ortu'] ?: '-') ?></span>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
-                <div class="mb-3 small">
-                    <span class="text-muted d-block mb-1 fw-semibold">Alasan & Motivasi Pengajuan:</span>
-                    <div class="p-3 bg-white border rounded text-secondary lh-base" style="white-space: pre-line;">
+                <div class="mb-4">
+                    <span class="text-dark d-block mb-2 fw-bold small"><i class="bi bi-chat-square-text text-primary me-1"></i> Alasan & Motivasi Pengajuan</span>
+                    <div class="p-3 p-md-4 bg-light rounded-4 border border-light-subtle text-secondary lh-lg small" style="white-space: pre-line;">
                         <?= e($app['alasan_pengajuan']) ?>
                     </div>
                 </div>
 
                 <?php if (!empty($app['prestasi_relevan'])): ?>
-                    <div class="small">
-                        <span class="text-muted d-block mb-1 fw-semibold">Prestasi / Portofolio Terkait:</span>
-                        <div class="p-3 bg-white border rounded text-secondary lh-base" style="white-space: pre-line;">
+                    <div class="mb-0">
+                        <span class="text-dark d-block mb-2 fw-bold small"><i class="bi bi-trophy text-warning me-1"></i> Prestasi / Portofolio Terkait</span>
+                        <div class="p-3 p-md-4 bg-light rounded-4 border border-light-subtle text-secondary lh-lg small" style="white-space: pre-line;">
                             <?= e($app['prestasi_relevan']) ?>
                         </div>
                     </div>
@@ -211,21 +245,25 @@ require_once __DIR__ . '/../includes/header.php';
             </div>
 
             <!-- Berkas yang Diunggah -->
-            <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                    <i class="bi bi-folder-check me-2"></i> Berkas yang Diunggah Pelamar (A-05)
-                </h5>
+            <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-2">
+                    <h5 class="fw-bold text-primary mb-0 d-flex align-items-center gap-2">
+                        <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-folder-check"></i></span>
+                        <span>Berkas yang Diunggah Pelamar</span>
+                    </h5>
+                    <span class="badge bg-primary-subtle text-primary"><?= count($documents) ?> Berkas</span>
+                </div>
 
                 <?php if (!empty($documents)): ?>
-                    <div class="list-group list-group-flush">
+                    <div class="d-flex flex-column gap-3">
                         <?php foreach ($documents as $doc): ?>
-                            <div class="list-group-item px-0 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                            <div class="p-3 rounded-4 border bg-light bg-opacity-75 d-flex flex-wrap justify-content-between align-items-center gap-3">
                                 <div class="d-flex align-items-center gap-3">
-                                    <div class="p-2 bg-light rounded text-primary fs-3">
+                                    <div class="rounded-3 bg-primary-subtle text-primary p-3 d-flex fs-4">
                                         <i class="bi bi-file-earmark-pdf-fill"></i>
                                     </div>
                                     <div>
-                                        <h6 class="mb-0 fw-semibold text-dark"><?= e($doc['jenis_dokumen']) ?></h6>
+                                        <h6 class="mb-1 fw-bold text-dark"><?= e($doc['jenis_dokumen']) ?></h6>
                                         <small class="text-muted d-block">
                                             <?= e($doc['nama_file']) ?> &bull; <?= number_format($doc['ukuran_file'] / 1024, 1) ?> KB &bull; <?= format_date($doc['uploaded_at'], true) ?>
                                         </small>
@@ -233,18 +271,21 @@ require_once __DIR__ . '/../includes/header.php';
                                 </div>
                                 <div class="d-flex gap-2">
                                     <!-- Secure Download/Preview Endpoint (BR-10) -->
-                                    <a href="<?= BASE_URL ?>/download.php?id=<?= $doc['id'] ?>" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <a href="<?= BASE_URL ?>/download.php?id=<?= $doc['id'] ?>" target="_blank" class="btn btn-sm btn-outline-sebaya px-3">
                                         <i class="bi bi-eye me-1"></i> Pratinjau
                                     </a>
-                                    <a href="<?= BASE_URL ?>/download.php?id=<?= $doc['id'] ?>&mode=download" class="btn btn-sm btn-outline-secondary">
-                                        <i class="bi bi-download"></i>
+                                    <a href="<?= BASE_URL ?>/download.php?id=<?= $doc['id'] ?>&mode=download" class="btn btn-sm btn-primary-sebaya px-3" title="Unduh Berkas">
+                                        <i class="bi bi-download me-1"></i> Unduh
                                     </a>
                                 </div>
                             </div>
                         <?php endforeach; ?>
                     </div>
                 <?php else: ?>
-                    <div class="text-muted small">Tidak ada dokumen yang ditemukan.</div>
+                    <div class="p-4 rounded-4 bg-light text-center text-muted small border">
+                        <i class="bi bi-folder-x fs-3 d-block mb-2"></i>
+                        Tidak ada dokumen yang ditemukan.
+                    </div>
                 <?php endif; ?>
             </div>
         </div>
@@ -252,9 +293,10 @@ require_once __DIR__ . '/../includes/header.php';
         <!-- Kolom Kanan: Form Pembaruan Status & Riwayat -->
         <div class="col-lg-5">
             <!-- Form Pembaruan Status (A-06 & BR-05) -->
-            <div class="card card-sebaya p-4 mb-4 border-primary border-opacity-25 shadow-sm">
-                <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                    <i class="bi bi-pencil-square me-2"></i> Pembaruan Status Administrasi (A-06)
+            <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                    <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-pencil-square"></i></span>
+                    <span>Pembaruan Status Administrasi</span>
                 </h5>
 
                 <form method="POST" action="">
@@ -262,7 +304,7 @@ require_once __DIR__ . '/../includes/header.php';
                     <input type="hidden" name="action_update_status" value="1">
 
                     <div class="mb-3">
-                        <label for="status" class="form-label fw-semibold small">Status Administrasi Baru <span class="text-danger">*</span></label>
+                        <label for="status" class="form-label fw-bold small text-dark">Status Administrasi Baru <span class="text-danger">*</span></label>
                         <select class="form-select" id="status" name="status" required>
                             <option value="Sedang Ditinjau" <?= $app['status'] === 'Sedang Ditinjau' ? 'selected' : '' ?>>
                                 Sedang Ditinjau (Pemeriksaan Berkas)
@@ -281,20 +323,21 @@ require_once __DIR__ . '/../includes/header.php';
                     </div>
 
                     <div class="mb-4">
-                        <label for="catatan_admin" class="form-label fw-semibold small">Catatan Pemeriksa / Instruksi untuk Mahasiswa</label>
+                        <label for="catatan_admin" class="form-label fw-bold small text-dark">Catatan Pemeriksa / Instruksi untuk Mahasiswa</label>
                         <textarea class="form-control" id="catatan_admin" name="catatan_admin" rows="4" placeholder="Tuliskan catatan verifikasi berkas atau alasan penolakan..."><?= e($app['catatan_admin']) ?></textarea>
                     </div>
 
-                    <button type="submit" class="btn btn-primary-sebaya w-100 py-2">
+                    <button type="submit" class="btn btn-primary-sebaya w-100 py-3 fw-bold">
                         <i class="bi bi-check2-circle me-1"></i> Simpan & Perbarui Status
                     </button>
                 </form>
             </div>
 
             <!-- Timeline Riwayat Perubahan Status -->
-            <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                    <i class="bi bi-clock-history me-2"></i> Log Riwayat Status
+            <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                    <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-clock-history"></i></span>
+                    <span>Log Riwayat Status</span>
                 </h5>
 
                 <div class="timeline">
@@ -321,8 +364,8 @@ require_once __DIR__ . '/../includes/header.php';
                     <?php endforeach; ?>
                 </div>
 
-                <hr class="my-3">
-                <a href="<?= BASE_URL ?>/admin/applications.php" class="btn btn-outline-secondary btn-sm w-100">
+                <hr class="my-4">
+                <a href="<?= BASE_URL ?>/admin/applications.php" class="btn btn-outline-sebaya w-100">
                     <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar Pengajuan
                 </a>
             </div>
