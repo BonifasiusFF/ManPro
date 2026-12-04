@@ -48,6 +48,36 @@ $uStmt = $db->prepare("SELECT * FROM users WHERE id = :uid LIMIT 1");
 $uStmt->execute([':uid' => $user['id']]);
 $userData = $uStmt->fetch();
 
+// Cek aturan double funding: jika sudah diterima di beasiswa tunggal (bisa_double=0) atau target beasiswa tunggal tapi sudah punya beasiswa lain
+$accStmt = $db->prepare("
+    SELECT s.nama_program, s.bisa_double
+    FROM applications a
+    JOIN scholarships s ON a.scholarship_id = s.id
+    WHERE a.user_id = :uid AND a.status = 'Diterima' AND (a.berlaku_sampai IS NULL OR a.berlaku_sampai >= CURDATE())
+");
+$accStmt->execute([':uid' => $user['id']]);
+$acceptedList = $accStmt->fetchAll();
+$isBlockedDouble = false;
+foreach ($acceptedList as $acc) {
+    if ((int)$acc['bisa_double'] === 0) {
+        $isBlockedDouble = true;
+        break;
+    }
+}
+if (!$isBlockedDouble && (int)($scholarship['bisa_double'] ?? 0) === 0 && count($acceptedList) > 0) {
+    $isBlockedDouble = true;
+}
+if ($isBlockedDouble) {
+    set_flash('error', 'Anda tidak dapat mengajukan beasiswa ini karena terikat aturan batas penerima beasiswa (tidak bisa double funding).');
+    header('Location: ' . BASE_URL . '/scholarship_detail.php?id=' . $scholarship['id']);
+    exit;
+}
+
+$isTransferPribadi = (($scholarship['metode_pencairan'] ?? 'potong_bks') === 'transfer_pribadi');
+$allowedBanks = (($scholarship['jenis_beasiswa'] ?? 'nasional') === 'nasional')
+    ? ['BNI', 'Mandiri', 'BRI']
+    : ['BCA', 'CIMB Niaga', 'Bank Danamon', 'PermataBank', 'Bank Mega', 'OCBC NISP'];
+
 $pageTitle = 'Formulir Pengajuan - ' . $scholarship['nama_program'];
 $errors = [];
 
@@ -56,6 +86,9 @@ $semester = $_POST['semester'] ?? '';
 $penghasilan_ortu = $_POST['penghasilan_ortu'] ?? '';
 $alasan_pengajuan = $_POST['alasan_pengajuan'] ?? '';
 $prestasi_relevan = $_POST['prestasi_relevan'] ?? '';
+$nama_bank = $_POST['nama_bank'] ?? '';
+$no_rekening = $_POST['no_rekening'] ?? '';
+$atas_nama_rekening = $_POST['atas_nama_rekening'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf()) {
@@ -66,6 +99,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $penghasilan_ortu = trim($_POST['penghasilan_ortu'] ?? '');
         $alasan_pengajuan = trim($_POST['alasan_pengajuan'] ?? '');
         $prestasi_relevan = trim($_POST['prestasi_relevan'] ?? '');
+        $nama_bank = trim($_POST['nama_bank'] ?? '');
+        $no_rekening = trim($_POST['no_rekening'] ?? '');
+        $atas_nama_rekening = trim($_POST['atas_nama_rekening'] ?? '');
 
         // Validasi input
         if (empty($ipk) || !is_numeric($ipk) || $ipk < 0 || $ipk > 4.00) {
@@ -79,6 +115,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         if (empty($alasan_pengajuan)) {
             $errors[] = 'Alasan dan motivasi pengajuan beasiswa wajib diisi.';
+        }
+        if ($isTransferPribadi) {
+            if (empty($nama_bank) || !in_array($nama_bank, $allowedBanks, true)) {
+                $errors[] = 'Nama bank wajib dipilih sesuai ketentuan (' . implode(', ', $allowedBanks) . ').';
+            }
+            if (empty($no_rekening) || !preg_match('/^[0-9]{6,25}$/', $no_rekening)) {
+                $errors[] = 'Nomor rekening wajib diisi dengan angka yang valid (6-25 digit).';
+            }
+            if (empty($atas_nama_rekening)) {
+                $errors[] = 'Nama pemilik rekening wajib diisi.';
+            }
         }
 
         // Validasi Berkas Dokumen (BR-03)
@@ -118,8 +165,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 // 1. Insert application
                 $appStmt = $db->prepare("
-                    INSERT INTO applications (user_id, scholarship_id, ipk, semester, penghasilan_ortu, alasan_pengajuan, prestasi_relevan, status, submitted_at)
-                    VALUES (:uid, :sid, :ipk, :sem, :ortu, :alasan, :prestasi, 'Terkirim', NOW())
+                    INSERT INTO applications (user_id, scholarship_id, ipk, semester, penghasilan_ortu, alasan_pengajuan, prestasi_relevan, nama_bank, no_rekening, atas_nama_rekening, status, submitted_at)
+                    VALUES (:uid, :sid, :ipk, :sem, :ortu, :alasan, :prestasi, :bank, :norek, :an_rek, 'Terkirim', NOW())
                 ");
                 $appStmt->execute([
                     ':uid'      => $user['id'],
@@ -128,7 +175,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':sem'      => $semester,
                     ':ortu'     => $penghasilan_ortu,
                     ':alasan'   => $alasan_pengajuan,
-                    ':prestasi' => $prestasi_relevan
+                    ':prestasi' => $prestasi_relevan,
+                    ':bank'     => $isTransferPribadi ? $nama_bank : null,
+                    ':norek'    => $isTransferPribadi ? $no_rekening : null,
+                    ':an_rek'   => $isTransferPribadi ? $atas_nama_rekening : null
                 ]);
                 $applicationId = $db->lastInsertId();
 
@@ -332,6 +382,37 @@ require_once __DIR__ . '/includes/header.php';
                         <label for="alasan_pengajuan" class="form-label fw-bold small text-dark">Alasan & Motivasi Mengajukan Beasiswa <span class="text-danger">*</span></label>
                         <textarea class="form-control" id="alasan_pengajuan" name="alasan_pengajuan" rows="4" placeholder="Jelaskan kondisi ekonomi, tujuan studi, dan kontribusi yang akan Anda berikan jika terpilih..." required><?= e($alasan_pengajuan) ?></textarea>
                     </div>
+
+                    <?php if ($isTransferPribadi): ?>
+                    <div class="p-3 rounded-4 bg-info-subtle bg-opacity-25 border border-info-subtle mb-4">
+                        <h6 class="fw-bold text-primary mb-1"><i class="bi bi-bank me-1"></i> Rekening Pencairan Dana (Transfer Pribadi)</h6>
+                        <p class="text-muted small mb-3">
+                            Beasiswa ini dicairkan langsung ke rekening mahasiswa.
+                            <?= ($scholarship['jenis_beasiswa'] ?? 'nasional') === 'nasional'
+                                ? 'Khusus <strong>Beasiswa Nasional</strong> hanya mendukung bank <strong>BNI, Mandiri, atau BRI</strong>.'
+                                : 'Khusus <strong>Beasiswa Swasta</strong> mendukung bank swasta (BCA, CIMB Niaga, Bank Danamon, dll).' ?>
+                        </p>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label for="nama_bank" class="form-label fw-bold small text-dark">Nama Bank <span class="text-danger">*</span></label>
+                                <select class="form-select" id="nama_bank" name="nama_bank" required>
+                                    <option value="">-- Pilih Bank --</option>
+                                    <?php foreach ($allowedBanks as $bank): ?>
+                                        <option value="<?= e($bank) ?>" <?= $nama_bank === $bank ? 'selected' : '' ?>><?= e($bank) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="no_rekening" class="form-label fw-bold small text-dark">Nomor Rekening <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="no_rekening" name="no_rekening" value="<?= e($no_rekening) ?>" placeholder="Contoh: 1234567890" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="atas_nama_rekening" class="form-label fw-bold small text-dark">Atas Nama <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="atas_nama_rekening" name="atas_nama_rekening" value="<?= e($atas_nama_rekening ?: $userData['nama_lengkap']) ?>" required>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
 
                     <div class="mb-0">
                         <label for="prestasi_relevan" class="form-label fw-bold small text-dark">Prestasi / Pengalaman Organisasi Relevan <span class="badge bg-secondary-subtle text-secondary ms-1">Opsional</span></label>

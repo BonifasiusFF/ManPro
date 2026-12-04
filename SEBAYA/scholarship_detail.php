@@ -25,6 +25,9 @@ $isClosed = strtotime($scholarship['tanggal_tutup']) < strtotime(date('Y-m-d'));
 // Cek apakah mahasiswa yang sedang login sudah pernah mengajukan (BR-02)
 $user = current_user();
 $existingApplication = null;
+$blockedByDoubleRule = false;
+$blockReason = '';
+
 if ($user && $user['role'] === 'mahasiswa') {
     $checkStmt = $db->prepare("SELECT id, status FROM applications WHERE user_id = :uid AND scholarship_id = :sid LIMIT 1");
     $checkStmt->execute([
@@ -32,6 +35,29 @@ if ($user && $user['role'] === 'mahasiswa') {
         ':sid' => $scholarship['id']
     ]);
     $existingApplication = $checkStmt->fetch();
+
+    if (!$existingApplication) {
+        $accStmt = $db->prepare("
+            SELECT s.nama_program, s.bisa_double
+            FROM applications a
+            JOIN scholarships s ON a.scholarship_id = s.id
+            WHERE a.user_id = :uid AND a.status = 'Diterima' AND (a.berlaku_sampai IS NULL OR a.berlaku_sampai >= CURDATE())
+        ");
+        $accStmt->execute([':uid' => $user['id']]);
+        $acceptedList = $accStmt->fetchAll();
+
+        foreach ($acceptedList as $acc) {
+            if ((int)$acc['bisa_double'] === 0) {
+                $blockedByDoubleRule = true;
+                $blockReason = 'Anda sudah berstatus Penerima Beasiswa Tunggal (' . $acc['nama_program'] . ') yang tidak mengizinkan double funding.';
+                break;
+            }
+        }
+        if (!$blockedByDoubleRule && (int)($scholarship['bisa_double'] ?? 0) === 0 && count($acceptedList) > 0) {
+            $blockedByDoubleRule = true;
+            $blockReason = 'Beasiswa ini tidak mengizinkan double funding, sedangkan Anda sudah menerima beasiswa lain.';
+        }
+    }
 }
 
 require_once __DIR__ . '/includes/header.php';
@@ -175,6 +201,43 @@ require_once __DIR__ . '/includes/header.php';
                             </span>
                         </div>
                     </div>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle bg-secondary-subtle text-secondary p-3 d-flex"><i class="bi bi-clock-history fs-4"></i></div>
+                        <div>
+                            <small class="text-muted d-block">Lama Ketentuan Beasiswa</small>
+                            <span class="fw-bold text-dark"><?= e($scholarship['durasi_beasiswa'] ?? '1 Semester') ?></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle <?= (int)($scholarship['bisa_double'] ?? 0) === 1 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger' ?> p-3 d-flex">
+                            <i class="bi <?= (int)($scholarship['bisa_double'] ?? 0) === 1 ? 'bi-layers-fill' : 'bi-shield-lock-fill' ?> fs-4"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted d-block">Ketentuan Double Funding</small>
+                            <?php if ((int)($scholarship['bisa_double'] ?? 0) === 1): ?>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle">Bisa Double Funding</span>
+                            <?php else: ?>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Tidak Bisa Double (Hanya 1 Beasiswa)</span>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle bg-primary-subtle text-primary p-3 d-flex"><i class="bi bi-bank fs-4"></i></div>
+                        <div>
+                            <small class="text-muted d-block">Metode Pencairan Dana</small>
+                            <?php if (($scholarship['metode_pencairan'] ?? 'potong_bks') === 'potong_bks'): ?>
+                                <span class="fw-bold text-dark">Potong Tagihan BKS</span>
+                            <?php else: ?>
+                                <span class="fw-bold text-dark">Transfer Rekening Pribadi</span>
+                                <small class="d-block text-muted">
+                                    <?= ($scholarship['jenis_beasiswa'] ?? 'nasional') === 'nasional' ? 'Wajib Bank Nasional (BNI, Mandiri, BRI)' : 'Bank Swasta (BCA, CIMB, Danamon, dll)' ?>
+                                </small>
+                            <?php endif; ?>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Action Button -->
@@ -207,6 +270,13 @@ require_once __DIR__ . '/includes/header.php';
                     <?php elseif ($isClosed): ?>
                         <button class="btn btn-secondary py-3" disabled>
                             <i class="bi bi-lock-fill me-1"></i> Pendaftaran Telah Berakhir
+                        </button>
+                    <?php elseif ($blockedByDoubleRule): ?>
+                        <div class="alert alert-danger small mb-2 rounded-3">
+                            <i class="bi bi-exclamation-octagon-fill me-1"></i> <?= e($blockReason) ?>
+                        </div>
+                        <button class="btn btn-secondary py-3" disabled>
+                            <i class="bi bi-slash-circle me-1"></i> Tidak Dapat Mengajukan (Batas Beasiswa)
                         </button>
                     <?php else: ?>
                         <a href="<?= BASE_URL ?>/apply.php?id=<?= $scholarship['id'] ?>" class="btn btn-warning py-3 fw-bold shadow">

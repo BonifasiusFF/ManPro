@@ -17,7 +17,7 @@ $db = get_db();
 // 1. Ambil data pengajuan lengkap
 $stmt = $db->prepare("
     SELECT a.*, 
-           s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.nominal_potongan_bks, s.kuota, s.tanggal_tutup, s.tanggal_pengumuman,
+           s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.nominal_potongan_bks, s.metode_pencairan, s.durasi_semester, s.kuota, s.tanggal_tutup, s.tanggal_pengumuman,
            u.nama_lengkap, u.nim, u.fakultas, u.prodi, u.email, u.no_hp
     FROM applications a
     JOIN scholarships s ON a.scholarship_id = s.id
@@ -72,15 +72,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_status'
         if (empty($errors)) {
             $db->beginTransaction();
             try {
+                // Hitung masa berlaku penerimaan beasiswa (berlaku_sampai)
+                $berlakuSampai = null;
+                if ($statusBaru === 'Diterima') {
+                    $durasiSem = (int)($app['durasi_semester'] ?? 1);
+                    if ($durasiSem >= 8) {
+                        $sisaSem = max(1, 8 - (int)($app['semester'] ?? 1) + 1);
+                        $months = $sisaSem * 6;
+                    } else {
+                        $months = max(1, $durasiSem) * 6;
+                    }
+                    $berlakuSampai = date('Y-m-d', strtotime("+$months months"));
+                }
+
                 // Update applications
                 $upStmt = $db->prepare("
                     UPDATE applications 
-                    SET status = :status, catatan_admin = :catatan, updated_at = NOW()
+                    SET status = :status, catatan_admin = :catatan, berlaku_sampai = :berlaku, updated_at = NOW()
                     WHERE id = :id
                 ");
                 $upStmt->execute([
                     ':status'  => $statusBaru,
                     ':catatan' => $catatanAdmin,
+                    ':berlaku' => $berlakuSampai,
                     ':id'      => $appId
                 ]);
 
@@ -97,8 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action_update_status'
                     ':admin_id' => $user['id']
                 ]);
 
-                // Otomatis catat/hapus potongan BKS jika status Diterima
-                if ($statusBaru === 'Diterima' && (int)$app['nominal_potongan_bks'] > 0) {
+                // Otomatis catat/hapus potongan BKS jika status Diterima dan metode pencairan potong_bks
+                if ($statusBaru === 'Diterima' && ($app['metode_pencairan'] ?? 'potong_bks') === 'potong_bks' && (int)$app['nominal_potongan_bks'] > 0) {
                     $dedStmt = $db->prepare("
                         INSERT INTO bks_deductions (user_id, application_id, scholarship_id, nominal_potongan, status_pencairan, keterangan)
                         VALUES (:uid, :aid, :sid, :nom, 'Dipotong ke BKS', :ket)

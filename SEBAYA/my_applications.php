@@ -10,7 +10,7 @@ $pageTitle = 'Pengajuan Saya';
 
 $db = get_db();
 $stmt = $db->prepare("
-    SELECT a.*, s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.tanggal_tutup, s.tanggal_pengumuman
+    SELECT a.*, s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.tanggal_tutup, s.tanggal_pengumuman, s.bisa_double, s.metode_pencairan, s.durasi_beasiswa
     FROM applications a
     JOIN scholarships s ON a.scholarship_id = s.id
     WHERE a.user_id = :uid
@@ -18,6 +18,27 @@ $stmt = $db->prepare("
 ");
 $stmt->execute([':uid' => $user['id']]);
 $applications = $stmt->fetchAll();
+
+// Tentukan label status penerima beasiswa mahasiswa
+$labelPenerima = 'Belum Menerima Beasiswa';
+$labelBadgeClass = 'bg-secondary-subtle text-secondary border-secondary-subtle';
+$acceptedApps = array_filter($applications, fn($a) => $a['status'] === 'Diterima');
+if (!empty($acceptedApps)) {
+    $hasExclusive = false;
+    foreach ($acceptedApps as $acc) {
+        if ((int)($acc['bisa_double'] ?? 0) === 0) {
+            $hasExclusive = true;
+            break;
+        }
+    }
+    if ($hasExclusive) {
+        $labelPenerima = 'Penerima Beasiswa Tunggal (Terkunci / Tidak Bisa Double)';
+        $labelBadgeClass = 'bg-danger-subtle text-danger border-danger-subtle';
+    } else {
+        $labelPenerima = 'Penerima Aktif (Bisa Double Funding)';
+        $labelBadgeClass = 'bg-success-subtle text-success border-success-subtle';
+    }
+}
 
 // Ambil data tagihan BKS & potongan beasiswa mahasiswa
 $stmtUser = $db->prepare("SELECT bks_tagihan FROM users WHERE id = :uid");
@@ -49,6 +70,9 @@ require_once __DIR__ . '/includes/header.php';
             <div>
                 <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill mb-2">
                     <i class="bi bi-person-check-fill me-1"></i> Area Mahasiswa
+                </span>
+                <span class="badge <?= $labelBadgeClass ?> border px-3 py-1 rounded-pill mb-2 ms-1">
+                    <i class="bi bi-tag-fill me-1"></i> <?= e($labelPenerima) ?>
                 </span>
                 <h2 class="fw-bold text-primary mb-1">Pengajuan Beasiswa Saya</h2>
                 <p class="text-muted mb-0">Pantau proses verifikasi berkas dan catatan resmi dari pengelola beasiswa.</p>

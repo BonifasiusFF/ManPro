@@ -123,6 +123,26 @@ INSERT INTO `scholarships` (`id`, `nama_program`, `penyelenggara`, `kategori`, `
 15, 'Rp 3.500.000 / Semester', 3500000, '2026-11-22', '2027-02-01', '2027-02-18', 'draft', 1)
 ON DUPLICATE KEY UPDATE `nama_program`=`nama_program`;
 
+-- Update ketentuan double funding, metode pencairan, jenis, dan durasi beasiswa
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='potong_bks', `jenis_beasiswa`='kampus', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=1;
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='potong_bks', `jenis_beasiswa`='nasional', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=2;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='nasional', `durasi_beasiswa`='1 Kali Pencairan (Proyek Riset)', `durasi_semester`=1 WHERE `id`=3;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='swasta', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=4;
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='nasional', `durasi_beasiswa`='4 Semester (2 Tahun)', `durasi_semester`=4 WHERE `id`=5;
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='potong_bks', `jenis_beasiswa`='nasional', `durasi_beasiswa`='8 Semester (Sampai Lulus)', `durasi_semester`=8 WHERE `id`=6;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='swasta', `durasi_beasiswa`='1 Semester', `durasi_semester`=1 WHERE `id`=7;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='potong_bks', `jenis_beasiswa`='kampus', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=8;
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='nasional', `durasi_beasiswa`='1 Semester (Exchange)', `durasi_semester`=1 WHERE `id`=9;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='swasta', `durasi_beasiswa`='1 Kali Pencairan (Modal Usaha)', `durasi_semester`=1 WHERE `id`=10;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='swasta', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=11;
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='potong_bks', `jenis_beasiswa`='nasional', `durasi_beasiswa`='4 Semester (2 Tahun)', `durasi_semester`=4 WHERE `id`=12;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='potong_bks', `jenis_beasiswa`='kampus', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=13;
+UPDATE `scholarships` SET `bisa_double`=0, `metode_pencairan`='transfer_pribadi', `jenis_beasiswa`='swasta', `durasi_beasiswa`='2 Semester (1 Tahun)', `durasi_semester`=2 WHERE `id`=14;
+UPDATE `scholarships` SET `bisa_double`=1, `metode_pencairan`='potong_bks', `jenis_beasiswa`='kampus', `durasi_beasiswa`='1 Semester', `durasi_semester`=1 WHERE `id`=15;
+
+UPDATE `applications` SET `berlaku_sampai`='2027-11-25' WHERE `id` IN (1, 3, 8);
+UPDATE `applications` SET `berlaku_sampai`='2027-12-01' WHERE `id` IN (2, 5, 9);
+
 -- 3. Insert Applications (Termasuk mahasiswa yang DITERIMA di beasiswa yang sudah pengumuman)
 INSERT INTO `applications` (`id`, `user_id`, `scholarship_id`, `ipk`, `semester`, `penghasilan_ortu`, `alasan_pengajuan`, `prestasi_relevan`, `status`, `catatan_admin`, `submitted_at`) VALUES
 (1, 2, 1, 3.82, 5, 'Rp 3.500.000 - Rp 5.000.000', 

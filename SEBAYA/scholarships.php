@@ -140,9 +140,28 @@ require_once __DIR__ . '/includes/header.php';
                             <i class="bi bi-building text-secondary me-1"></i> <?= e($item['penyelenggara']) ?>
                         </div>
 
-                        <p class="text-secondary small mb-4 flex-grow-1" style="line-height: 1.6;">
+                        <p class="text-secondary small mb-3 flex-grow-1" style="line-height: 1.6;">
                             <?= e(mb_strimwidth($item['deskripsi'], 0, 135, '...')) ?>
                         </p>
+
+                        <!-- Ketentuan Singkat (Durasi, Double Funding, Pencairan) -->
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <span class="badge bg-light text-dark border small fw-normal">
+                                <i class="bi bi-clock-history text-primary me-1"></i><?= e($item['durasi_beasiswa'] ?? '1 Semester') ?>
+                            </span>
+                            <?php if ((int)($item['bisa_double'] ?? 0) === 1): ?>
+                                <span class="badge bg-success-subtle text-success border border-success-subtle small fw-normal">
+                                    <i class="bi bi-layers-fill me-1"></i>Bisa Double Funding
+                                </span>
+                            <?php else: ?>
+                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle small fw-normal">
+                                    <i class="bi bi-shield-lock-fill me-1"></i>Tidak Bisa Double
+                                </span>
+                            <?php endif; ?>
+                            <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle small fw-normal">
+                                <i class="bi bi-bank me-1"></i><?= ($item['metode_pencairan'] ?? 'potong_bks') === 'potong_bks' ? 'Potong BKS' : 'Transfer Pribadi' ?>
+                            </span>
+                        </div>
 
                         <!-- Highlights Box -->
                         <div class="p-3 bg-light bg-opacity-75 rounded-3 mb-4 border border-light-subtle small">
