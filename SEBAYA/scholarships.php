@@ -16,7 +16,7 @@ $search = trim($_GET['q'] ?? '');
 $filterCategory = trim($_GET['category'] ?? '');
 $filterStatus = trim($_GET['status'] ?? 'open'); // default open
 
-$query = "SELECT * FROM scholarships WHERE status_publikasi = 'dipublikasikan'";
+$query = "SELECT scholarships.*, (SELECT COUNT(*) FROM applications a WHERE a.scholarship_id = scholarships.id AND a.status = 'Diterima') AS diterima_count FROM scholarships WHERE status_publikasi = 'dipublikasikan'";
 $params = [];
 
 if (!empty($search)) {
@@ -151,8 +151,11 @@ require_once __DIR__ . '/includes/header.php';
                                 <strong class="text-dark"><?= e($item['nominal_bantuan'] ?: 'Sesuai Ketentuan') ?></strong>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="text-muted"><i class="bi bi-people-fill text-primary me-1"></i> Kuota Penerima:</span>
-                                <strong class="text-dark"><?= (int)$item['kuota'] ?> Mahasiswa</strong>
+                                <span class="text-muted"><i class="bi bi-people-fill text-primary me-1"></i> Sisa Kuota:</span>
+                                <?php $sisaKuota = max(0, (int)$item['kuota'] - (int)$item['diterima_count']); ?>
+                                <strong class="<?= $sisaKuota > 0 ? 'text-dark' : 'text-danger' ?>">
+                                    <?= $sisaKuota > 0 ? $sisaKuota . ' / ' . (int)$item['kuota'] . ' Mahasiswa' : 'Kuota Penuh' ?>
+                                </strong>
                             </div>
                             <div class="d-flex justify-content-between align-items-center">
                                 <span class="text-muted"><i class="bi bi-megaphone-fill text-info me-1"></i> Pengumuman:</span>

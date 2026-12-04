@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS `users` (
     `fakultas` VARCHAR(100) NULL,
     `prodi` VARCHAR(100) NULL,
     `no_hp` VARCHAR(25) NULL,
+    `bks_tagihan` INT NOT NULL DEFAULT 5000000,
     `status_akun` ENUM('aktif', 'nonaktif') NOT NULL DEFAULT 'aktif',
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
     `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -33,6 +34,7 @@ CREATE TABLE IF NOT EXISTS `scholarships` (
     `dokumen_wajib` TEXT NOT NULL,
     `kuota` INT NULL,
     `nominal_bantuan` VARCHAR(150) NULL,
+    `nominal_potongan_bks` INT NOT NULL DEFAULT 0,
     `tanggal_buka` DATE NOT NULL,
     `tanggal_tutup` DATE NOT NULL,
     `tanggal_pengumuman` DATE NULL,
@@ -91,5 +93,22 @@ CREATE TABLE IF NOT EXISTS `application_status_history` (
     INDEX `idx_history_app_id` (`application_id`),
     CONSTRAINT `fk_history_app` FOREIGN KEY (`application_id`) REFERENCES `applications` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_history_admin` FOREIGN KEY (`admin_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 6. Tabel bks_deductions (Pencatatan Otomatis Potongan BKS dari Beasiswa yang Diterima)
+CREATE TABLE IF NOT EXISTS `bks_deductions` (
+    `id` INT AUTO_INCREMENT PRIMARY KEY,
+    `user_id` INT NOT NULL,
+    `application_id` INT NOT NULL,
+    `scholarship_id` INT NOT NULL,
+    `nominal_potongan` INT NOT NULL DEFAULT 0,
+    `status_pencairan` ENUM('Dipotong ke BKS', 'Menunggu Verifikasi Keuangan', 'Selesai') NOT NULL DEFAULT 'Dipotong ke BKS',
+    `keterangan` VARCHAR(255) NULL,
+    `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY `unique_deduction_app` (`application_id`),
+    INDEX `idx_deduction_user` (`user_id`),
+    CONSTRAINT `fk_deduction_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_deduction_app` FOREIGN KEY (`application_id`) REFERENCES `applications` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_deduction_scholarship` FOREIGN KEY (`scholarship_id`) REFERENCES `scholarships` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
