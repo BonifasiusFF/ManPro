@@ -26,6 +26,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($email)) {
             $errors[] = 'Alamat email wajib diisi.';
+        } elseif (!is_sebaya_email($email)) {
+            $errors[] = 'Login wajib menggunakan email resmi dengan domain @sebaya.ac.id.';
         }
         if (empty($password)) {
             $errors[] = 'Kata sandi wajib diisi.';
@@ -91,8 +93,9 @@ require_once __DIR__ . '/includes/header.php';
                         <label for="email" class="form-label fw-semibold small text-muted">Email Pengguna</label>
                         <div class="input-group">
                             <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
-                            <input type="email" class="form-control border-start-0" id="email" name="email" value="<?= e($email) ?>" placeholder="nama@sebaya.ac.id" required autofocus>
+                            <input type="email" class="form-control border-start-0" id="email" name="email" value="<?= e($email) ?>" placeholder="nama@sebaya.ac.id" pattern="[^@\s]+@[sS][eE][bB][aA][yY][aA]\.[aA][cC]\.[iI][dD]" title="Wajib menggunakan email resmi dengan domain @sebaya.ac.id" required autofocus>
                         </div>
+                        <div class="form-text small">Wajib menggunakan akun email <strong>@sebaya.ac.id</strong>.</div>
                     </div>
 
                     <div class="mb-4">

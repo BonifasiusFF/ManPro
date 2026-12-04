@@ -67,6 +67,12 @@ function e(?string $string): string {
     return htmlspecialchars($string ?? '', ENT_QUOTES, 'UTF-8');
 }
 
+// Validasi email resmi domain @sebaya.ac.id
+function is_sebaya_email(string $email): bool {
+    return filter_var($email, FILTER_VALIDATE_EMAIL) !== false
+        && preg_match('/@sebaya\.ac\.id$/i', $email) === 1;
+}
+
 // Format Date to Indonesian format
 function format_date(?string $dateStr, bool $withTime = false): string {
     if (!$dateStr) return '-';

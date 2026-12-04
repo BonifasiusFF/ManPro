@@ -32,7 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (empty($nama_lengkap)) $errors[] = 'Nama lengkap wajib diisi.';
         if (empty($nim)) $errors[] = 'Nomor Induk Mahasiswa (NIM) wajib diisi.';
-        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) $errors[] = 'Alamat email valid wajib diisi.';
+        if (empty($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = 'Alamat email valid wajib diisi.';
+        } elseif (!is_sebaya_email($email)) {
+            $errors[] = 'Pendaftaran wajib menggunakan email resmi dengan domain @sebaya.ac.id.';
+        }
         if (empty($fakultas)) $errors[] = 'Fakultas wajib diisi.';
         if (empty($prodi)) $errors[] = 'Program Studi wajib diisi.';
         if (empty($no_hp)) $errors[] = 'Nomor HP/WhatsApp aktif wajib diisi.';
@@ -124,7 +128,8 @@ require_once __DIR__ . '/includes/header.php';
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="email" class="form-label fw-semibold small">Alamat Email Aktif <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" id="email" name="email" value="<?= e($email) ?>" placeholder="mahasiswa@sebaya.ac.id" required>
+                            <input type="email" class="form-control" id="email" name="email" value="<?= e($email) ?>" placeholder="mahasiswa@sebaya.ac.id" pattern="[^@\s]+@[sS][eE][bB][aA][yY][aA]\.[aA][cC]\.[iI][dD]" title="Wajib menggunakan email resmi dengan domain @sebaya.ac.id" required>
+                            <div class="form-text small">Wajib menggunakan email resmi <strong>@sebaya.ac.id</strong>.</div>
                         </div>
                         <div class="col-md-6">
                             <label for="no_hp" class="form-label fw-semibold small">Nomor WhatsApp / HP <span class="text-danger">*</span></label>
