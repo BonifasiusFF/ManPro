@@ -49,7 +49,7 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container py-2">
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <span class="badge bg-white bg-opacity-20 text-white px-3 py-2 rounded-pill small mb-2 d-inline-block">
+                <span class="badge bg-white bg-opacity-20 text-primary px-3 py-2 rounded-pill small mb-2 d-inline-block">
                     <i class="bi bi-mortarboard-fill text-warning me-1"></i> Informasi Pendanaan Studi
                 </span>
                 <h2 class="display-6 fw-bold mb-2">Katalog Program Beasiswa</h2>

@@ -189,27 +189,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/includes/header.php';
 ?>
 
-<div class="bg-light py-4 border-bottom mb-4">
-    <div class="container">
+<!-- Header Banner -->
+<div class="py-5 mb-4" style="background: linear-gradient(135deg, #091a38 0%, #0f2b5c 60%, #1e3a8a 100%); color: white; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="container py-2">
         <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small mb-2">
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/index.php">Beranda</a></li>
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/scholarships.php">Katalog Beasiswa</a></li>
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $scholarship['id'] ?>"><?= e($scholarship['nama_program']) ?></a></li>
-                <li class="breadcrumb-item active" aria-current="page">Formulir Pengajuan</li>
+            <ol class="breadcrumb small mb-3">
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/index.php" class="text-white-50 text-decoration-none">Beranda</a></li>
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/scholarships.php" class="text-white-50 text-decoration-none">Katalog Beasiswa</a></li>
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $scholarship['id'] ?>" class="text-white-50 text-decoration-none"><?= e($scholarship['nama_program']) ?></a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page">Formulir Pengajuan</li>
             </ol>
         </nav>
-        <h2 class="fw-bold text-primary mb-1">Formulir Pengajuan Beasiswa</h2>
-        <p class="text-muted mb-0">Program: <strong><?= e($scholarship['nama_program']) ?></strong> (<?= e($scholarship['penyelenggara']) ?>)</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill small mb-2 d-inline-block">
+                    <i class="bi bi-pencil-square text-warning me-1"></i> <?= e($scholarship['kategori']) ?> &bull; Pengajuan Daring
+                </span>
+                <h2 class="display-6 fw-bold mb-2 text-white">Formulir Pengajuan Beasiswa</h2>
+                <p class="text-white-50 lead fs-6 mb-0">
+                    <i class="bi bi-award me-1"></i> Program: <strong class="text-white"><?= e($scholarship['nama_program']) ?></strong> &bull; <?= e($scholarship['penyelenggara']) ?>
+                </p>
+            </div>
+            <div class="d-none d-md-block text-end">
+                <div class="badge bg-warning text-dark px-4 py-2 fs-6 rounded-pill fw-bold shadow-sm">
+                    <i class="bi bi-calendar-event-fill me-1"></i> Tutup: <?= format_date($scholarship['tanggal_tutup']) ?>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
 <div class="container pb-5">
-    <div class="row justify-content-center">
-        <div class="col-lg-9">
+    <div class="row g-4">
+        <!-- Main Form Column -->
+        <div class="col-lg-8">
 
             <?php if (!empty($errors)): ?>
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4" role="alert">
                     <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Perhatian: Terjadi Kesalahan Pengisian</h6>
                     <ul class="mb-0 ps-3 small">
                         <?php foreach ($errors as $err): ?>
@@ -223,54 +239,74 @@ require_once __DIR__ . '/includes/header.php';
             <form method="POST" action="" enctype="multipart/form-data">
                 <?= csrf_field() ?>
 
-                <!-- Bagian 1: Identitas Mahasiswa (Readonly) -->
-                <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="bi bi-person-badge me-2"></i> 1. Identitas Pemohon
-                    </h5>
+                <!-- Bagian 1: Identitas Pemohon -->
+                <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4 gap-2">
+                        <h5 class="fw-bold text-primary mb-0 d-flex align-items-center gap-2">
+                            <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-person-badge-fill"></i></span>
+                            <span>1. Identitas Pemohon</span>
+                        </h5>
+                        <a href="<?= BASE_URL ?>/profile.php" class="btn btn-sm btn-outline-sebaya py-1 px-3">
+                            <i class="bi bi-pencil me-1"></i> Perbarui Profil
+                        </a>
+                    </div>
+
                     <div class="row g-3 small">
                         <div class="col-md-6">
-                            <label class="form-label text-muted mb-1">Nama Lengkap</label>
-                            <input type="text" class="form-control bg-light" value="<?= e($userData['nama_lengkap']) ?>" readonly>
+                            <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                                <span class="text-muted d-block mb-1"><i class="bi bi-person me-1 text-primary"></i> Nama Lengkap</span>
+                                <strong class="text-dark fs-6"><?= e($userData['nama_lengkap']) ?></strong>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-muted mb-1">Nomor Induk Mahasiswa (NIM)</label>
-                            <input type="text" class="form-control bg-light" value="<?= e($userData['nim']) ?>" readonly>
+                            <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                                <span class="text-muted d-block mb-1"><i class="bi bi-card-heading me-1 text-primary"></i> Nomor Induk Mahasiswa (NIM)</span>
+                                <strong class="text-dark fs-6"><?= e($userData['nim']) ?></strong>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-muted mb-1">Fakultas</label>
-                            <input type="text" class="form-control bg-light" value="<?= e($userData['fakultas']) ?>" readonly>
+                            <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                                <span class="text-muted d-block mb-1"><i class="bi bi-bank me-1 text-primary"></i> Fakultas</span>
+                                <strong class="text-dark"><?= e($userData['fakultas']) ?></strong>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-muted mb-1">Program Studi</label>
-                            <input type="text" class="form-control bg-light" value="<?= e($userData['prodi']) ?>" readonly>
+                            <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                                <span class="text-muted d-block mb-1"><i class="bi bi-book me-1 text-primary"></i> Program Studi</span>
+                                <strong class="text-dark"><?= e($userData['prodi']) ?></strong>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-muted mb-1">Email Kampus</label>
-                            <input type="text" class="form-control bg-light" value="<?= e($userData['email']) ?>" readonly>
+                            <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                                <span class="text-muted d-block mb-1"><i class="bi bi-envelope me-1 text-primary"></i> Email Kampus</span>
+                                <strong class="text-dark"><?= e($userData['email']) ?></strong>
+                            </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-muted mb-1">No. HP / WhatsApp</label>
-                            <input type="text" class="form-control bg-light" value="<?= e($userData['no_hp']) ?>" readonly>
+                            <div class="p-3 bg-light rounded-4 border border-light-subtle h-100">
+                                <span class="text-muted d-block mb-1"><i class="bi bi-whatsapp me-1 text-success"></i> No. HP / WhatsApp</span>
+                                <strong class="text-dark"><?= e($userData['no_hp']) ?></strong>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Bagian 2: Data Akademik & Kondisi Ekonomi -->
-                <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="bi bi-mortarboard me-2"></i> 2. Data Akademik & Ekonomi
+                <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                        <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-mortarboard-fill"></i></span>
+                        <span>2. Data Akademik & Ekonomi</span>
                     </h5>
 
-                    <div class="row g-3 mb-3">
+                    <div class="row g-3 mb-4">
                         <div class="col-md-4">
-                            <label for="ipk" class="form-label fw-semibold small">IPK Terakhir <span class="text-danger">*</span></label>
+                            <label for="ipk" class="form-label fw-bold small text-dark">IPK Terakhir <span class="text-danger">*</span></label>
                             <input type="number" step="0.01" min="0" max="4.00" class="form-control" id="ipk" name="ipk" value="<?= e($ipk) ?>" placeholder="Contoh: 3.75" required>
                             <div class="form-text small">Skala 4.00 sesuai transkrip resmi</div>
                         </div>
 
                         <div class="col-md-4">
-                            <label for="semester" class="form-label fw-semibold small">Semester Berjalan <span class="text-danger">*</span></label>
+                            <label for="semester" class="form-label fw-bold small text-dark">Semester Berjalan <span class="text-danger">*</span></label>
                             <select class="form-select" id="semester" name="semester" required>
                                 <option value="">Pilih Semester</option>
                                 <?php for ($s = 1; $s <= 10; $s++): ?>
@@ -280,7 +316,7 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
 
                         <div class="col-md-4">
-                            <label for="penghasilan_ortu" class="form-label fw-semibold small">Penghasilan Orang Tua/Wali <span class="text-danger">*</span></label>
+                            <label for="penghasilan_ortu" class="form-label fw-bold small text-dark">Penghasilan Orang Tua/Wali <span class="text-danger">*</span></label>
                             <select class="form-select" id="penghasilan_ortu" name="penghasilan_ortu" required>
                                 <option value="">Pilih Rentang</option>
                                 <option value="< Rp 2.000.000" <?= $penghasilan_ortu === '< Rp 2.000.000' ? 'selected' : '' ?>>&lt; Rp 2.000.000</option>
@@ -292,90 +328,172 @@ require_once __DIR__ . '/includes/header.php';
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="alasan_pengajuan" class="form-label fw-semibold small">Alasan & Motivasi Mengajukan Beasiswa <span class="text-danger">*</span></label>
+                    <div class="mb-4">
+                        <label for="alasan_pengajuan" class="form-label fw-bold small text-dark">Alasan & Motivasi Mengajukan Beasiswa <span class="text-danger">*</span></label>
                         <textarea class="form-control" id="alasan_pengajuan" name="alasan_pengajuan" rows="4" placeholder="Jelaskan kondisi ekonomi, tujuan studi, dan kontribusi yang akan Anda berikan jika terpilih..." required><?= e($alasan_pengajuan) ?></textarea>
                     </div>
 
                     <div class="mb-0">
-                        <label for="prestasi_relevan" class="form-label fw-semibold small">Prestasi / Pengalaman Organisasi Relevan (Opsional)</label>
-                        <textarea class="form-control" id="prestasi_relevan" name="prestasi_relevan" rows="2" placeholder="Contoh: Juara 2 Lomba Web Programming Nasional 2025; Pengurus BEM Universitas..."><?= e($prestasi_relevan) ?></textarea>
+                        <label for="prestasi_relevan" class="form-label fw-bold small text-dark">Prestasi / Pengalaman Organisasi Relevan <span class="badge bg-secondary-subtle text-secondary ms-1">Opsional</span></label>
+                        <textarea class="form-control" id="prestasi_relevan" name="prestasi_relevan" rows="3" placeholder="Contoh: Juara 2 Lomba Web Programming Nasional 2025; Pengurus BEM Universitas..."><?= e($prestasi_relevan) ?></textarea>
                     </div>
                 </div>
 
-                <!-- Bagian 3: Unggah Berkas Dokumen Wajib -->
-                <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                    <h5 class="fw-bold text-primary border-bottom pb-2 mb-3">
-                        <i class="bi bi-file-earmark-arrow-up me-2"></i> 3. Unggah Berkas Dokumen Pendukung
+                <!-- Bagian 3: Unggah Berkas Dokumen Pendukung -->
+                <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                        <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-file-earmark-arrow-up-fill"></i></span>
+                        <span>3. Unggah Berkas Dokumen Pendukung</span>
                     </h5>
-                    
-                    <div class="alert alert-info py-2 small mb-3">
-                        <i class="bi bi-info-circle-fill me-1"></i> Batas ukuran maksimal setiap dokumen adalah <strong>2.00 MB</strong>. Format file yang diterima: <strong>PDF, JPG, PNG</strong>.
-                    </div>
 
-                    <div class="p-3 bg-light rounded-3 border mb-3 small">
-                        <div class="fw-bold text-primary mb-2"><i class="bi bi-file-earmark-arrow-down me-1"></i> Belum punya format berkas? Unduh Template Resmi:</div>
-                        <div class="d-flex flex-wrap gap-2">
-                            <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Pernyataan_Bebas_Beasiswa.docx" download class="btn btn-sm btn-outline-primary py-1">
-                                <i class="bi bi-download me-1"></i> Surat Pernyataan
-                            </a>
-                            <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Keterangan_Tidak_Mampu_SKTM.docx" download class="btn btn-sm btn-outline-primary py-1">
-                                <i class="bi bi-download me-1"></i> Format SKTM
-                            </a>
-                            <a href="<?= BASE_URL ?>/uploads/templates/Template_Proposal_Riset_Tugas_Akhir.docx" download class="btn btn-sm btn-outline-primary py-1">
-                                <i class="bi bi-download me-1"></i> Proposal Riset
-                            </a>
-                            <a href="<?= BASE_URL ?>/uploads/templates/Panduan_Scan_Transkrip_dan_KTM.pdf" target="_blank" class="btn btn-sm btn-outline-secondary py-1">
-                                <i class="bi bi-eye me-1"></i> Panduan Scan
-                            </a>
+                    <div class="p-3 bg-primary-subtle rounded-4 text-primary small d-flex align-items-center gap-3 mb-4">
+                        <i class="bi bi-shield-check fs-2"></i>
+                        <div>
+                            <strong>Ketentuan Berkas:</strong> Ukuran maksimal setiap dokumen adalah <strong>2.00 MB</strong>. Format file yang diterima: <strong>PDF, JPG, atau PNG</strong>.
                         </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="doc_transkrip" class="form-label fw-semibold small">
-                            1. Scan Transkrip Nilai Terakhir <span class="text-danger">*</span>
-                        </label>
+                    <!-- Template Berkas -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-dark mb-3 small text-uppercase" style="letter-spacing: 0.5px;">
+                            <i class="bi bi-download me-2 text-primary"></i>Unduh Template & Panduan Berkas
+                        </h6>
+                        <div class="row g-2 small">
+                            <div class="col-md-6">
+                                <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Pernyataan_Bebas_Beasiswa.docx" download class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                                    <span><i class="bi bi-file-earmark-word text-primary me-1"></i> Surat Pernyataan Bebas Beasiswa</span>
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="<?= BASE_URL ?>/uploads/templates/Template_Surat_Keterangan_Tidak_Mampu_SKTM.docx" download class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                                    <span><i class="bi bi-file-earmark-word text-primary me-1"></i> Format SKTM / Penghasilan Ortu</span>
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="<?= BASE_URL ?>/uploads/templates/Template_Proposal_Riset_Tugas_Akhir.docx" download class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                                    <span><i class="bi bi-file-earmark-word text-primary me-1"></i> Template Proposal Riset & RAB</span>
+                                    <i class="bi bi-download"></i>
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <a href="<?= BASE_URL ?>/uploads/templates/Panduan_Scan_Transkrip_dan_KTM.pdf" target="_blank" class="btn btn-outline-secondary btn-sm w-100 text-start d-flex justify-content-between align-items-center py-2">
+                                    <span><i class="bi bi-file-earmark-pdf text-danger me-1"></i> Panduan Scan Transkrip & KTM</span>
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input File Cards -->
+                    <div class="p-3 p-md-4 rounded-4 border bg-light bg-opacity-75 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="doc_transkrip" class="form-label fw-bold text-dark mb-0">
+                                <i class="bi bi-file-earmark-text text-primary me-1"></i> 1. Scan Transkrip Nilai Terakhir <span class="text-danger">*</span>
+                            </label>
+                            <span class="badge bg-danger-subtle text-danger">Wajib</span>
+                        </div>
                         <input type="file" class="form-control validate-file" id="doc_transkrip" name="doc_transkrip" accept=".pdf,.jpg,.jpeg,.png" required>
-                        <div class="form-text small">Disahkan fakultas / dekanat.</div>
+                        <div class="form-text small mt-2">Disahkan fakultas / dekanat (PDF/JPG/PNG, maks. 2 MB).</div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="doc_ktm" class="form-label fw-semibold small">
-                            2. Scan Kartu Tanda Mahasiswa (KTM) & KTP <span class="text-danger">*</span>
-                        </label>
+                    <div class="p-3 p-md-4 rounded-4 border bg-light bg-opacity-75 mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="doc_ktm" class="form-label fw-bold text-dark mb-0">
+                                <i class="bi bi-person-vcard text-primary me-1"></i> 2. Scan Kartu Tanda Mahasiswa (KTM) & KTP <span class="text-danger">*</span>
+                            </label>
+                            <span class="badge bg-danger-subtle text-danger">Wajib</span>
+                        </div>
                         <input type="file" class="form-control validate-file" id="doc_ktm" name="doc_ktm" accept=".pdf,.jpg,.jpeg,.png" required>
-                        <div class="form-text small">Pastikan foto dan identitas terbaca dengan jelas.</div>
+                        <div class="form-text small mt-2">Pastikan foto dan identitas terbaca dengan jelas (PDF/JPG/PNG, maks. 2 MB).</div>
                     </div>
 
-                    <div class="mb-0">
-                        <label for="doc_pendukung" class="form-label fw-semibold small">
-                            3. Berkas Tambahan (SKTM / Sertifikat Prestasi / Proposal Riset) (Opsional)
-                        </label>
+                    <div class="p-3 p-md-4 rounded-4 border bg-light bg-opacity-75 mb-0">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="doc_pendukung" class="form-label fw-bold text-dark mb-0">
+                                <i class="bi bi-folder-plus text-primary me-1"></i> 3. Berkas Tambahan (SKTM / Sertifikat Prestasi / Proposal Riset)
+                            </label>
+                            <span class="badge bg-secondary-subtle text-secondary">Opsional</span>
+                        </div>
                         <input type="file" class="form-control validate-file" id="doc_pendukung" name="doc_pendukung" accept=".pdf,.jpg,.jpeg,.png">
-                        <div class="form-text small">Lampirkan bukti pendukung seperti SKTM atau piagam penghargaan jika dipersyaratkan.</div>
+                        <div class="form-text small mt-2">Lampirkan bukti pendukung seperti SKTM, piagam penghargaan, atau proposal sesuai persyaratan program.</div>
                     </div>
                 </div>
 
-                <!-- Persetujuan Integritas -->
-                <div class="card card-sebaya p-3 mb-4 bg-light border-0">
-                    <div class="form-check small">
-                        <input class="form-check-input" type="checkbox" id="affirmation" required>
-                        <label class="form-check-label text-muted" for="affirmation">
-                            Dengan ini saya menyatakan bahwa data dan berkas yang saya unggah adalah benar, asli, dan sah. Apabila di kemudian hari ditemukan ketidakbenaran atau pemalsuan data, saya bersedia menerima sanksi pembatalan beasiswa serta sanksi akademik sesuai peraturan yang berlaku di universitas.
-                        </label>
+                <!-- Persetujuan Integritas & Tombol Aksi -->
+                <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <div class="p-3 rounded-4 bg-light border border-light-subtle mb-4">
+                        <div class="form-check small mb-0">
+                            <input class="form-check-input" type="checkbox" id="affirmation" required>
+                            <label class="form-check-label text-secondary lh-base" for="affirmation">
+                                <strong class="text-dark d-block mb-1">Pernyataan Integritas Pemohon</strong>
+                                Dengan ini saya menyatakan bahwa data dan berkas yang saya unggah adalah benar, asli, dan sah. Apabila di kemudian hari ditemukan ketidakbenaran atau pemalsuan data, saya bersedia menerima sanksi pembatalan beasiswa serta sanksi akademik sesuai peraturan yang berlaku di universitas.
+                            </label>
+                        </div>
                     </div>
-                </div>
 
-                <div class="d-flex justify-content-between align-items-center">
-                    <a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $scholarship['id'] ?>" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1"></i> Batal
-                    </a>
-                    <button type="submit" class="btn btn-primary-sebaya px-4 py-2">
-                        <i class="bi bi-send-check me-2"></i> Kirim Pengajuan Beasiswa
-                    </button>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <a href="<?= BASE_URL ?>/scholarship_detail.php?id=<?= $scholarship['id'] ?>" class="btn btn-outline-sebaya px-4">
+                            <i class="bi bi-arrow-left me-1"></i> Kembali ke Detail
+                        </a>
+                        <button type="submit" class="btn btn-primary-sebaya px-4 py-3 fw-bold">
+                            <i class="bi bi-send-check-fill me-2"></i> Kirim Pengajuan Beasiswa
+                        </button>
+                    </div>
                 </div>
 
             </form>
+        </div>
+
+        <!-- Sidebar Summary -->
+        <div class="col-lg-4">
+            <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm sticky-top" style="top: 90px; transform: none;">
+                <span class="badge-category mb-3 align-self-start">
+                    <i class="bi bi-tag-fill"></i> <?= e($scholarship['kategori']) ?>
+                </span>
+                <h5 class="fw-bold text-primary mb-1"><?= e($scholarship['nama_program']) ?></h5>
+                <p class="text-muted small mb-4"><i class="bi bi-building me-1"></i> <?= e($scholarship['penyelenggara']) ?></p>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle bg-success-subtle text-success p-3 d-flex"><i class="bi bi-cash-coin fs-5"></i></div>
+                        <div>
+                            <small class="text-muted d-block">Nominal / Bantuan</small>
+                            <span class="fw-bold text-dark small"><?= e($scholarship['nominal_bantuan'] ?: 'Ditentukan Penyelenggara') ?></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle bg-primary-subtle text-primary p-3 d-flex"><i class="bi bi-people-fill fs-5"></i></div>
+                        <div>
+                            <small class="text-muted d-block">Alokasi Kuota</small>
+                            <span class="fw-bold text-dark small"><?= (int)$scholarship['kuota'] ?> Mahasiswa</span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle bg-warning-subtle text-warning p-3 d-flex"><i class="bi bi-calendar-check-fill fs-5"></i></div>
+                        <div>
+                            <small class="text-muted d-block">Periode Pendaftaran</small>
+                            <span class="fw-semibold text-dark small">
+                                <?= format_date($scholarship['tanggal_buka']) ?> &ndash; <strong><?= format_date($scholarship['tanggal_tutup']) ?></strong>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <?php if (!empty($scholarship['dokumen_wajib'])): ?>
+                    <div class="border-top pt-3">
+                        <h6 class="fw-bold text-dark small mb-2">
+                            <i class="bi bi-card-checklist text-primary me-1"></i> Dokumen Wajib Program Ini
+                        </h6>
+                        <div class="text-secondary small lh-base" style="white-space: pre-line;">
+                            <?= e($scholarship['dokumen_wajib']) ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
 </div>

@@ -48,7 +48,7 @@ require_once __DIR__ . '/includes/header.php';
         </nav>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
             <div>
-                <span class="badge bg-white bg-opacity-20 text-white px-3 py-2 rounded-pill small mb-2 d-inline-block">
+                <span class="badge bg-white bg-opacity-20 text-primary fw-bold px-3 py-2 rounded-pill small mb-2 d-inline-block">
                     <i class="bi bi-tag-fill text-warning me-1"></i> <?= e($scholarship['kategori']) ?>
                 </span>
                 <h2 class="display-6 fw-bold mb-2 text-white"><?= e($scholarship['nama_program']) ?></h2>
