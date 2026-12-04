@@ -131,47 +131,71 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 require_once __DIR__ . '/../includes/header.php';
 ?>
 
-<div class="bg-light py-4 border-bottom mb-4">
-    <div class="container">
+<!-- Header Banner -->
+<div class="py-5 mb-4" style="background: linear-gradient(135deg, #091a38 0%, #0f2b5c 60%, #1e3a8a 100%); color: white; border-bottom: 1px solid rgba(255,255,255,0.1);">
+    <div class="container py-2">
         <nav aria-label="breadcrumb">
-            <ol class="breadcrumb small mb-2">
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/index.php">Panel Admin</a></li>
-                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/scholarships.php">Kelola Program</a></li>
-                <li class="breadcrumb-item active" aria-current="page"><?= $isEdit ? 'Edit Program' : 'Tambah Program' ?></li>
+            <ol class="breadcrumb small mb-3">
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/index.php" class="text-white-50 text-decoration-none">Panel Admin</a></li>
+                <li class="breadcrumb-item"><a href="<?= BASE_URL ?>/admin/scholarships.php" class="text-white-50 text-decoration-none">Kelola Program</a></li>
+                <li class="breadcrumb-item text-white active" aria-current="page"><?= $isEdit ? 'Edit Program' : 'Tambah Program' ?></li>
             </ol>
         </nav>
-        <h2 class="fw-bold text-primary mb-1"><?= $isEdit ? 'Ubah Program Beasiswa' : 'Buat Program Beasiswa Baru' ?></h2>
-        <p class="text-muted mb-0">Isi kelengkapan informasi, kuota, persyaratan, dan jadwal pendaftaran beasiswa.</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="badge bg-white text-primary fw-bold px-3 py-2 rounded-pill small mb-2 d-inline-block">
+                    <i class="bi bi-award-fill text-warning me-1"></i> Manajemen Program Beasiswa
+                </span>
+                <h2 class="display-6 fw-bold mb-2 text-white"><?= $isEdit ? 'Ubah Program Beasiswa' : 'Buat Program Beasiswa Baru' ?></h2>
+                <p class="text-white-50 lead fs-6 mb-0">
+                    <?= $isEdit ? 'Perbarui informasi, kuota, persyaratan, dan jadwal pendaftaran untuk ' . e($scholarship['nama_program']) . '.' : 'Isi kelengkapan informasi, kuota, persyaratan, dan jadwal pendaftaran beasiswa.' ?>
+                </p>
+            </div>
+            <?php if ($isEdit): ?>
+                <div class="d-none d-md-block text-end">
+                    <span class="badge bg-warning text-dark px-4 py-2 fs-6 rounded-pill fw-bold shadow-sm">
+                        <i class="bi bi-hash me-1"></i>Program ID <?= $id ?>
+                    </span>
+                </div>
+            <?php endif; ?>
+        </div>
     </div>
 </div>
 
 <div class="container pb-5">
-    <div class="row">
+    <div class="row g-4">
         <?php require_once __DIR__ . '/../includes/admin_sidebar.php'; ?>
 
         <div class="col-lg-9 col-md-8">
-            <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm">
-                <?php if (!empty($errors)): ?>
-                    <div class="alert alert-danger alert-dismissible fade show small" role="alert">
-                        <ul class="mb-0 ps-3">
-                            <?php foreach ($errors as $err): ?>
-                                <li><?= e($err) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                <?php endif; ?>
+            <?php if (!empty($errors)): ?>
+                <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm mb-4 small" role="alert">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill me-1"></i> Perhatian: Terjadi Kesalahan Pengisian</h6>
+                    <ul class="mb-0 ps-3">
+                        <?php foreach ($errors as $err): ?>
+                            <li><?= e($err) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            <?php endif; ?>
 
-                <form method="POST" action="">
-                    <?= csrf_field() ?>
+            <form method="POST" action="">
+                <?= csrf_field() ?>
+
+                <!-- Bagian 1: Informasi Dasar Program -->
+                <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                        <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-award-fill"></i></span>
+                        <span>1. Informasi Dasar Program</span>
+                    </h5>
 
                     <div class="row g-3 mb-3">
                         <div class="col-md-8">
-                            <label for="nama_program" class="form-label fw-semibold small">Nama Program Beasiswa <span class="text-danger">*</span></label>
+                            <label for="nama_program" class="form-label fw-bold small text-dark">Nama Program Beasiswa <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="nama_program" name="nama_program" value="<?= e($scholarship['nama_program']) ?>" placeholder="Contoh: Beasiswa Prestasi Akademik Unggulan 2026/2027" required>
                         </div>
                         <div class="col-md-4">
-                            <label for="kategori" class="form-label fw-semibold small">Kategori Program <span class="text-danger">*</span></label>
+                            <label for="kategori" class="form-label fw-bold small text-dark">Kategori Program <span class="text-danger">*</span></label>
                             <select class="form-select" id="kategori" name="kategori" required>
                                 <option value="Prestasi" <?= $scholarship['kategori'] === 'Prestasi' ? 'selected' : '' ?>>Prestasi Akademik</option>
                                 <option value="Bantuan Biaya" <?= $scholarship['kategori'] === 'Bantuan Biaya' ? 'selected' : '' ?>>Bantuan Biaya / Afirmasi</option>
@@ -182,32 +206,40 @@ require_once __DIR__ . '/../includes/header.php';
                         </div>
                     </div>
 
-                    <div class="row g-3 mb-3">
+                    <div class="row g-3 mb-0">
                         <div class="col-md-6">
-                            <label for="penyelenggara" class="form-label fw-semibold small">Instansi / Penyelenggara <span class="text-danger">*</span></label>
+                            <label for="penyelenggara" class="form-label fw-bold small text-dark">Instansi / Penyelenggara <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="penyelenggara" name="penyelenggara" value="<?= e($scholarship['penyelenggara']) ?>" placeholder="Contoh: Biro Kemahasiswaan & Alumni Universitas" required>
                         </div>
                         <div class="col-md-3">
-                            <label for="nominal_bantuan" class="form-label fw-semibold small">Nominal / Bantuan</label>
+                            <label for="nominal_bantuan" class="form-label fw-bold small text-dark">Nominal / Bantuan</label>
                             <input type="text" class="form-control" id="nominal_bantuan" name="nominal_bantuan" value="<?= e($scholarship['nominal_bantuan']) ?>" placeholder="Rp 4.000.000 / Sem">
                         </div>
                         <div class="col-md-3">
-                            <label for="kuota" class="form-label fw-semibold small">Alokasi Kuota (Orang) <span class="text-danger">*</span></label>
+                            <label for="kuota" class="form-label fw-bold small text-dark">Alokasi Kuota (Orang) <span class="text-danger">*</span></label>
                             <input type="number" min="1" class="form-control" id="kuota" name="kuota" value="<?= (int)$scholarship['kuota'] ?>" required>
                         </div>
                     </div>
+                </div>
 
-                    <div class="row g-3 mb-3">
+                <!-- Bagian 2: Jadwal & Status Publikasi -->
+                <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                        <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-calendar-range-fill"></i></span>
+                        <span>2. Jadwal & Status Publikasi</span>
+                    </h5>
+
+                    <div class="row g-3 mb-0">
                         <div class="col-md-4">
-                            <label for="tanggal_buka" class="form-label fw-semibold small">Tanggal Buka Pendaftaran <span class="text-danger">*</span></label>
+                            <label for="tanggal_buka" class="form-label fw-bold small text-dark">Tanggal Buka Pendaftaran <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="tanggal_buka" name="tanggal_buka" value="<?= e($scholarship['tanggal_buka']) ?>" required>
                         </div>
                         <div class="col-md-4">
-                            <label for="tanggal_tutup" class="form-label fw-semibold small">Tanggal Tutup Pendaftaran <span class="text-danger">*</span></label>
+                            <label for="tanggal_tutup" class="form-label fw-bold small text-dark">Tanggal Tutup Pendaftaran <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="tanggal_tutup" name="tanggal_tutup" value="<?= e($scholarship['tanggal_tutup']) ?>" required>
                         </div>
                         <div class="col-md-4">
-                            <label for="status_publikasi" class="form-label fw-semibold small">Status Publikasi <span class="text-danger">*</span></label>
+                            <label for="status_publikasi" class="form-label fw-bold small text-dark">Status Publikasi <span class="text-danger">*</span></label>
                             <select class="form-select" id="status_publikasi" name="status_publikasi" required>
                                 <option value="dipublikasikan" <?= $scholarship['status_publikasi'] === 'dipublikasikan' ? 'selected' : '' ?>>Dipublikasikan (Tampil di Katalog)</option>
                                 <option value="draft" <?= $scholarship['status_publikasi'] === 'draft' ? 'selected' : '' ?>>Draft (Hanya Admin)</option>
@@ -215,32 +247,44 @@ require_once __DIR__ . '/../includes/header.php';
                             </select>
                         </div>
                     </div>
+                </div>
 
-                    <div class="mb-3">
-                        <label for="deskripsi" class="form-label fw-semibold small">Deskripsi Lengkap Program <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="deskripsi" name="deskripsi" rows="3" placeholder="Jelaskan tujuan dan latar belakang program beasiswa ini..." required><?= e($scholarship['deskripsi']) ?></textarea>
-                    </div>
+                <!-- Bagian 3: Detail Deskripsi, Syarat & Dokumen -->
+                <div class="card card-sebaya p-4 p-md-5 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <h5 class="fw-bold text-primary border-bottom pb-3 mb-4 d-flex align-items-center gap-2">
+                        <span class="rounded-3 bg-primary-subtle text-primary p-2 d-inline-flex"><i class="bi bi-file-earmark-text-fill"></i></span>
+                        <span>3. Deskripsi, Persyaratan & Dokumen Wajib</span>
+                    </h5>
 
-                    <div class="mb-3">
-                        <label for="persyaratan" class="form-label fw-semibold small">Kriteria & Persyaratan Pendaftaran <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="persyaratan" name="persyaratan" rows="4" placeholder="Tuliskan syarat IPK, semester, status mahasiswa, dan kriteria lainnya..." required><?= e($scholarship['persyaratan']) ?></textarea>
+                    <div class="mb-4">
+                        <label for="deskripsi" class="form-label fw-bold small text-dark">Deskripsi Lengkap Program <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="deskripsi" name="deskripsi" rows="4" placeholder="Jelaskan tujuan dan latar belakang program beasiswa ini..." required><?= e($scholarship['deskripsi']) ?></textarea>
                     </div>
 
                     <div class="mb-4">
-                        <label for="dokumen_wajib" class="form-label fw-semibold small">Daftar Dokumen yang Wajib Diunggah Mahasiswa <span class="text-danger">*</span></label>
-                        <textarea class="form-control" id="dokumen_wajib" name="dokumen_wajib" rows="3" placeholder="Satu dokumen per baris..." required><?= e($scholarship['dokumen_wajib']) ?></textarea>
+                        <label for="persyaratan" class="form-label fw-bold small text-dark">Kriteria & Persyaratan Pendaftaran <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="persyaratan" name="persyaratan" rows="4" placeholder="Tuliskan syarat IPK, semester, status mahasiswa, dan kriteria lainnya..." required><?= e($scholarship['persyaratan']) ?></textarea>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center border-top pt-3">
-                        <a href="<?= BASE_URL ?>/admin/scholarships.php" class="btn btn-outline-secondary">
+                    <div class="mb-0">
+                        <label for="dokumen_wajib" class="form-label fw-bold small text-dark">Daftar Dokumen yang Wajib Diunggah Mahasiswa <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="dokumen_wajib" name="dokumen_wajib" rows="3" placeholder="Satu dokumen per baris..." required><?= e($scholarship['dokumen_wajib']) ?></textarea>
+                        <div class="form-text small">Tuliskan satu jenis dokumen per baris agar mudah dibaca mahasiswa pada halaman detail.</div>
+                    </div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="card card-sebaya p-4 mb-4 border-0 shadow-sm" style="transform: none;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                        <a href="<?= BASE_URL ?>/admin/scholarships.php" class="btn btn-outline-sebaya px-4">
                             <i class="bi bi-arrow-left me-1"></i> Batal
                         </a>
-                        <button type="submit" class="btn btn-primary-sebaya px-4">
-                            <i class="bi bi-save me-1"></i> <?= $isEdit ? 'Simpan Perubahan' : 'Terbitkan Program Beasiswa' ?>
+                        <button type="submit" class="btn btn-primary-sebaya px-4 py-3 fw-bold">
+                            <i class="bi bi-save-fill me-2"></i> <?= $isEdit ? 'Simpan Perubahan' : 'Terbitkan Program Beasiswa' ?>
                         </button>
                     </div>
-                </form>
-            </div>
+                </div>
+            </form>
         </div>
     </div>
 </div>
