@@ -14,36 +14,36 @@ INSERT INTO `users` (`id`, `nama_lengkap`, `email`, `password_hash`, `role`, `ni
 ON DUPLICATE KEY UPDATE `email`=`email`;
 
 -- 2. Insert Scholarships
-INSERT INTO `scholarships` (`id`, `nama_program`, `penyelenggara`, `kategori`, `deskripsi`, `persyaratan`, `dokumen_wajib`, `kuota`, `nominal_bantuan`, `tanggal_buka`, `tanggal_tutup`, `status_publikasi`, `created_by`) VALUES
+INSERT INTO `scholarships` (`id`, `nama_program`, `penyelenggara`, `kategori`, `deskripsi`, `persyaratan`, `dokumen_wajib`, `kuota`, `nominal_bantuan`, `tanggal_buka`, `tanggal_tutup`, `tanggal_pengumuman`, `status_publikasi`, `created_by`) VALUES
 (1, 'Beasiswa Prestasi Akademik Unggulan 2026/2027', 'Biro Kemahasiswaan Universitas', 'Prestasi', 
 'Program beasiswa prestasi akademik ditujukan bagi mahasiswa aktif berprestasi tinggi yang memiliki integritas dan kontribusi akademik istimewa untuk mendukung kelancaran studi sarjana dan vokasi.',
 '1. Mahasiswa aktif jenjang S1/D4 minimal semester 3 dan maksimal semester 7.\n2. Indeks Prestasi Kumulatif (IPK) minimal 3.50 skala 4.00.\n3. Tidak sedang menerima beasiswa atau bantuan biaya pendidikan dari instansi/perusahaan lain.\n4. Aktif dalam organisasi kampus atau memiliki karya ilmiah/prestasi kejuaraan minimal tingkat universitas.',
 'Transkrip Nilai Terakhir (disahkan fakultas)\nKartu Tanda Mahasiswa (KTM) & KTP\nSertifikat Prestasi/Penghargaan Akademik\nSurat Pernyataan Tidak Sedang Menerima Beasiswa Lain',
-50, 'Rp 4.000.000 / Semester', '2026-11-01', '2026-12-31', 'dipublikasikan', 1),
+50, 'Rp 4.000.000 / Semester', '2026-11-01', '2026-12-31', '2027-01-28', 'dipublikasikan', 1),
 
 (2, 'Beasiswa Bantuan UKT & Afirmasi Biaya Hidup', 'Kementerian Pendidikan & Universitas SEBAYA', 'Bantuan Biaya', 
 'Beasiswa bantuan biaya pendidikan khusus bagi mahasiswa aktif dari keluarga dengan keterbatasan ekonomi namun memiliki potensi akademik baik untuk menjamin kelangsungan studi tanpa kendala finansial.',
 '1. Mahasiswa aktif jenjang Sarjana (S1) atau Diploma (D3/D4) semua semester berjalan.\n2. IPK minimal 3.00.\n3. Pendapatan gabungan orang tua/wali tidak melebihi Rp 4.000.000 atau Rp 750.000 per anggota keluarga.\n4. Memiliki Surat Keterangan Tidak Mampu (SKTM) dari Kelurahan/Desa atau bukti kepemilikan KIP/PKH.',
 'Scan Kartu Tanda Mahasiswa (KTM)\nSurat Keterangan Tidak Mampu (SKTM) / KIP / PKH\nSlip Gaji Orang Tua / Surat Keterangan Penghasilan RT/RW\nKartu Keluarga (KK)\nRekening Listrik/PBB Bulan Terakhir',
-100, 'Pembebasan UKT 100% + Rp 700.000/bln', '2026-11-05', '2027-01-15', 'dipublikasikan', 1),
+100, 'Pembebasan UKT 100% + Rp 700.000/bln', '2026-11-05', '2027-01-15', '2027-02-07', 'dipublikasikan', 1),
 
 (3, 'Beasiswa Riset Tugas Akhir & Inovasi Sains', 'Lembaga Penelitian dan Pengabdian Masyarakat (LPPM)', 'Riset', 
 'Bantuan dana hibah riset dan penulisan skripsi/tugas akhir bagi mahasiswa tingkat akhir yang mengembangkan riset aplikatif, inovasi teknologi, atau publikasi bereputasi.',
 '1. Mahasiswa semester 7 atau 8 yang telah lulus seminar proposal skripsi/tugas akhir.\n2. IPK minimal 3.25.\n3. Topik riset selaras dengan prioritas penelitian universitas atau pengabdian masyarakat.\n4. Disetujui oleh Dosen Pembimbing Utama.',
 'Proposal Skripsi/Tugas Akhir yang telah disetujui\nSurat Rekomendasi Dosen Pembimbing\nTranskrip Nilai Sementara\nRencana Anggaran Biaya (RAB) Penelitian',
-30, 'Dana Riset Rp 5.000.000 / Proyek', '2026-11-10', '2027-01-20', 'dipublikasikan', 1),
+30, 'Dana Riset Rp 5.000.000 / Proyek', '2026-11-10', '2027-01-20', '2027-02-11', 'dipublikasikan', 1),
 
 (4, 'Beasiswa Bakat Seni, Olahraga & Keagamaan', 'Yayasan Bakti Kampus Nusantara', 'Bakat Minat', 
 'Apresiasi dan dukungan pendidikan bagi mahasiswa bertalenta luar biasa yang telah mengharumkan nama almamater di cabang olahraga, seni tari/musik, karya sastra, atau hafalan kitab suci.',
 '1. Mahasiswa aktif maksimal semester 6.\n2. IPK minimal 2.75.\n3. Pernah menjuarai kejuaraan resmi minimal tingkat Kota/Provinsi/Nasional dalam 2 tahun terakhir, atau hafidz Quran minimal 10 juz.',
 'KTM & KTP\nSertifikat Juara / Piagam Penghargaan / Ijazah Tahfidz\nTranskrip Nilai\nVideo/Portofolio Karya atau Surat Rekomendasi Pembina UKM',
-25, 'Rp 3.500.000 / Semester', '2026-11-01', '2026-12-20', 'dipublikasikan', 1),
+25, 'Rp 3.500.000 / Semester', '2026-11-01', '2026-12-20', '2027-01-15', 'dipublikasikan', 1),
 
 (5, 'Beasiswa Ikatan Dinas BUMN Industri Digital (Closed/Draft)', 'PT Industri Mandiri Global', 'Ikatan Dinas', 
 'Program persiapan beasiswa kepemimpinan dan pelatihan karir langsung dari mitra industri.',
 '1. Mahasiswa jurusan IT, SI, Elektro, atau Manajemen Informatika semester 5.\n2. IPK minimal 3.50.',
 'Curriculum Vitae (CV)\nTranskrip Nilai\nEssay Motivasi 500 Kata',
-15, 'Uang Saku + Pelatihan Industri', '2026-12-01', '2027-02-28', 'draft', 1)
+15, 'Uang Saku + Pelatihan Industri', '2026-12-01', '2027-02-28', NULL, 'draft', 1)
 ON DUPLICATE KEY UPDATE `nama_program`=`nama_program`;
 
 -- 3. Insert Applications

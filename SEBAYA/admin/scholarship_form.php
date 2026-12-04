@@ -16,9 +16,10 @@ $scholarship = [
     'kategori'         => 'Prestasi',
     'nominal_bantuan'  => '',
     'kuota'            => 50,
-    'tanggal_buka'     => date('Y-m-d'),
-    'tanggal_tutup'    => date('Y-m-d', strtotime('+30 days')),
-    'status_publikasi' => 'dipublikasikan',
+    'tanggal_buka'       => date('Y-m-d'),
+    'tanggal_tutup'      => date('Y-m-d', strtotime('+30 days')),
+    'tanggal_pengumuman' => date('Y-m-d', strtotime('+45 days')),
+    'status_publikasi'   => 'dipublikasikan',
     'deskripsi'        => '',
     'persyaratan'      => '',
     'dokumen_wajib'    => "Scan Kartu Tanda Mahasiswa (KTM) & KTP\nTranskrip Nilai Terakhir (Legalisir)\nSurat Pernyataan Bebas Beasiswa Lain"
@@ -49,9 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $kategori         = trim($_POST['kategori'] ?? '');
         $nominal_bantuan  = trim($_POST['nominal_bantuan'] ?? '');
         $kuota            = (int)($_POST['kuota'] ?? 0);
-        $tanggal_buka     = trim($_POST['tanggal_buka'] ?? '');
-        $tanggal_tutup    = trim($_POST['tanggal_tutup'] ?? '');
-        $status_publikasi = trim($_POST['status_publikasi'] ?? 'draft');
+        $tanggal_buka       = trim($_POST['tanggal_buka'] ?? '');
+        $tanggal_tutup      = trim($_POST['tanggal_tutup'] ?? '');
+        $tanggal_pengumuman = trim($_POST['tanggal_pengumuman'] ?? '');
+        $status_publikasi   = trim($_POST['status_publikasi'] ?? 'draft');
         $deskripsi        = trim($_POST['deskripsi'] ?? '');
         $persyaratan      = trim($_POST['persyaratan'] ?? '');
         $dokumen_wajib    = trim($_POST['dokumen_wajib'] ?? '');
@@ -62,11 +64,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($kuota <= 0) $errors[] = 'Alokasi kuota harus lebih besar dari 0.';
         if (empty($tanggal_buka) || empty($tanggal_tutup)) $errors[] = 'Tanggal buka dan tanggal tutup pendaftaran wajib diisi.';
         if ($tanggal_tutup < $tanggal_buka) $errors[] = 'Tanggal tutup pendaftaran tidak boleh lebih awal dari tanggal buka.';
+        if (!empty($tanggal_pengumuman) && !empty($tanggal_tutup) && $tanggal_pengumuman < $tanggal_tutup) {
+            $errors[] = 'Tanggal pengumuman tidak boleh lebih awal dari tanggal tutup pendaftaran.';
+        }
         if (empty($deskripsi)) $errors[] = 'Deskripsi program beasiswa wajib diisi.';
         if (empty($persyaratan)) $errors[] = 'Kriteria dan persyaratan beasiswa wajib diisi.';
         if (empty($dokumen_wajib)) $errors[] = 'Daftar dokumen wajib harus diisi.';
 
         if (empty($errors)) {
+            $pengumumanVal = !empty($tanggal_pengumuman) ? $tanggal_pengumuman : null;
             if ($isEdit) {
                 $upStmt = $db->prepare("
                     UPDATE scholarships SET
@@ -77,6 +83,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         kuota = :kuota,
                         tanggal_buka = :tbuka,
                         tanggal_tutup = :ttutup,
+                        tanggal_pengumuman = :tpengumuman,
                         status_publikasi = :status,
                         deskripsi = :deskripsi,
                         persyaratan = :syarat,
@@ -91,6 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':kuota'         => $kuota,
                     ':tbuka'         => $tanggal_buka,
                     ':ttutup'        => $tanggal_tutup,
+                    ':tpengumuman'   => $pengumumanVal,
                     ':status'        => $status_publikasi,
                     ':deskripsi'     => $deskripsi,
                     ':syarat'        => $persyaratan,
@@ -100,8 +108,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 set_flash('success', "Program beasiswa \"$nama_program\" berhasil diperbarui!");
             } else {
                 $inStmt = $db->prepare("
-                    INSERT INTO scholarships (nama_program, penyelenggara, kategori, nominal_bantuan, kuota, tanggal_buka, tanggal_tutup, status_publikasi, deskripsi, persyaratan, dokumen_wajib, created_by)
-                    VALUES (:nama, :penyelenggara, :kategori, :nominal, :kuota, :tbuka, :ttutup, :status, :deskripsi, :syarat, :dok, :created_by)
+                    INSERT INTO scholarships (nama_program, penyelenggara, kategori, nominal_bantuan, kuota, tanggal_buka, tanggal_tutup, tanggal_pengumuman, status_publikasi, deskripsi, persyaratan, dokumen_wajib, created_by)
+                    VALUES (:nama, :penyelenggara, :kategori, :nominal, :kuota, :tbuka, :ttutup, :tpengumuman, :status, :deskripsi, :syarat, :dok, :created_by)
                 ");
                 $inStmt->execute([
                     ':nama'          => $nama_program,
@@ -111,6 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ':kuota'         => $kuota,
                     ':tbuka'         => $tanggal_buka,
                     ':ttutup'        => $tanggal_tutup,
+                    ':tpengumuman'   => $pengumumanVal,
                     ':status'        => $status_publikasi,
                     ':deskripsi'     => $deskripsi,
                     ':syarat'        => $persyaratan,
@@ -230,15 +239,20 @@ require_once __DIR__ . '/../includes/header.php';
                     </h5>
 
                     <div class="row g-3 mb-0">
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label for="tanggal_buka" class="form-label fw-bold small text-dark">Tanggal Buka Pendaftaran <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="tanggal_buka" name="tanggal_buka" value="<?= e($scholarship['tanggal_buka']) ?>" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
                             <label for="tanggal_tutup" class="form-label fw-bold small text-dark">Tanggal Tutup Pendaftaran <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="tanggal_tutup" name="tanggal_tutup" value="<?= e($scholarship['tanggal_tutup']) ?>" required>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-6">
+                            <label for="tanggal_pengumuman" class="form-label fw-bold small text-dark">Tanggal Pengumuman Beasiswa</label>
+                            <input type="date" class="form-control" id="tanggal_pengumuman" name="tanggal_pengumuman" value="<?= e($scholarship['tanggal_pengumuman'] ?? '') ?>">
+                            <div class="form-text small">Opsional; diisi tanggal pengumuman hasil seleksi penerima beasiswa.</div>
+                        </div>
+                        <div class="col-md-6">
                             <label for="status_publikasi" class="form-label fw-bold small text-dark">Status Publikasi <span class="text-danger">*</span></label>
                             <select class="form-select" id="status_publikasi" name="status_publikasi" required>
                                 <option value="dipublikasikan" <?= $scholarship['status_publikasi'] === 'dipublikasikan' ? 'selected' : '' ?>>Dipublikasikan (Tampil di Katalog)</option>

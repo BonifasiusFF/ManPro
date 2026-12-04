@@ -17,7 +17,7 @@ $db = get_db();
 // 1. Ambil data pengajuan lengkap
 $stmt = $db->prepare("
     SELECT a.*, 
-           s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.kuota, s.tanggal_tutup,
+           s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.kuota, s.tanggal_tutup, s.tanggal_pengumuman,
            u.nama_lengkap, u.nim, u.fakultas, u.prodi, u.email, u.no_hp
     FROM applications a
     JOIN scholarships s ON a.scholarship_id = s.id
@@ -134,6 +134,9 @@ require_once __DIR__ . '/../includes/header.php';
                     <i class="bi bi-award me-1"></i> Program: <strong class="text-white"><?= e($app['nama_program']) ?></strong>
                     &bull; NIM: <strong class="text-white"><?= e($app['nim']) ?></strong>
                     &bull; Diajukan: <?= format_date($app['submitted_at'], true) ?>
+                    <?php if (!empty($app['tanggal_pengumuman'])): ?>
+                        &bull; Pengumuman: <strong class="text-white"><?= format_date($app['tanggal_pengumuman']) ?></strong>
+                    <?php endif; ?>
                 </p>
             </div>
             <div class="text-md-end">

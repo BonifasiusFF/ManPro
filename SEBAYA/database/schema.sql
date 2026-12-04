@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS `scholarships` (
     `nominal_bantuan` VARCHAR(150) NULL,
     `tanggal_buka` DATE NOT NULL,
     `tanggal_tutup` DATE NOT NULL,
+    `tanggal_pengumuman` DATE NULL,
     `status_publikasi` ENUM('draft', 'dipublikasikan', 'ditutup', 'dinonaktifkan') NOT NULL DEFAULT 'draft',
     `created_by` INT NOT NULL,
     `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,

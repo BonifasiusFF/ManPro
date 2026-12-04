@@ -150,9 +150,13 @@ require_once __DIR__ . '/includes/header.php';
                                 <span class="text-muted"><i class="bi bi-cash-stack text-success me-1"></i> Bantuan:</span>
                                 <strong class="text-dark"><?= e($item['nominal_bantuan'] ?: 'Sesuai Ketentuan') ?></strong>
                             </div>
-                            <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
                                 <span class="text-muted"><i class="bi bi-people-fill text-primary me-1"></i> Kuota Penerima:</span>
                                 <strong class="text-dark"><?= (int)$item['kuota'] ?> Mahasiswa</strong>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-muted"><i class="bi bi-megaphone-fill text-info me-1"></i> Pengumuman:</span>
+                                <strong class="text-dark"><?= !empty($item['tanggal_pengumuman']) ? format_date($item['tanggal_pengumuman']) : 'Menunggu Konfirmasi' ?></strong>
                             </div>
                         </div>
 

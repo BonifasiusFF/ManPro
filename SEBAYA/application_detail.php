@@ -16,7 +16,7 @@ $db = get_db();
 
 // Ambil pengajuan beserta detail program dan pemohon
 $stmt = $db->prepare("
-    SELECT a.*, s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.tanggal_tutup,
+    SELECT a.*, s.nama_program, s.penyelenggara, s.kategori, s.nominal_bantuan, s.tanggal_tutup, s.tanggal_pengumuman,
            u.nama_lengkap, u.nim, u.fakultas, u.prodi, u.email, u.no_hp
     FROM applications a
     JOIN scholarships s ON a.scholarship_id = s.id
@@ -78,7 +78,12 @@ require_once __DIR__ . '/includes/header.php';
             <div>
                 <span class="badge-category mb-1 d-inline-block"><?= e($app['kategori']) ?></span>
                 <h2 class="fw-bold text-primary mb-1"><?= e($app['nama_program']) ?></h2>
-                <p class="text-muted mb-0">ID Pengajuan: <strong>#APP-<?= str_pad($app['id'], 5, '0', STR_PAD_LEFT) ?></strong> | Diajukan pada: <?= format_date($app['submitted_at'], true) ?></p>
+                <p class="text-muted mb-0">
+                    ID Pengajuan: <strong>#APP-<?= str_pad($app['id'], 5, '0', STR_PAD_LEFT) ?></strong> | Diajukan pada: <?= format_date($app['submitted_at'], true) ?>
+                    <?php if (!empty($app['tanggal_pengumuman'])): ?>
+                        | Pengumuman Beasiswa: <strong class="text-primary"><?= format_date($app['tanggal_pengumuman']) ?></strong>
+                    <?php endif; ?>
+                </p>
             </div>
             <div>
                 <span class="fs-6"><?= status_badge($app['status']) ?></span>

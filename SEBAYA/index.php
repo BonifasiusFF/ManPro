@@ -214,6 +214,9 @@ require_once __DIR__ . '/includes/header.php';
                     </p>
                     <p class="text-secondary small mb-0">
                         <i class="bi bi-calendar-event-fill text-danger me-1"></i> Batas akhir pendaftaran: <strong class="text-danger"><?= format_date($mostUrgent['tanggal_tutup']) ?></strong>
+                        <?php if (!empty($mostUrgent['tanggal_pengumuman'])): ?>
+                            &bull; <i class="bi bi-megaphone-fill text-primary ms-1 me-1"></i> Pengumuman: <strong class="text-primary"><?= format_date($mostUrgent['tanggal_pengumuman']) ?></strong>
+                        <?php endif; ?>
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
@@ -274,9 +277,13 @@ require_once __DIR__ . '/includes/header.php';
                                 <span><i class="bi bi-cash-stack text-success me-1"></i> Bantuan:</span>
                                 <strong class="text-dark"><?= e($item['nominal_bantuan'] ?: 'Sesuai Ketentuan') ?></strong>
                             </div>
-                            <div class="d-flex justify-content-between">
+                            <div class="d-flex justify-content-between mb-1">
                                 <span><i class="bi bi-people text-primary me-1"></i> Kuota:</span>
                                 <strong class="text-dark"><?= (int)$item['kuota'] ?> Mahasiswa</strong>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span><i class="bi bi-megaphone text-info me-1"></i> Pengumuman:</span>
+                                <strong class="text-dark"><?= !empty($item['tanggal_pengumuman']) ? format_date($item['tanggal_pengumuman']) : 'Menunggu Konfirmasi' ?></strong>
                             </div>
                         </div>
 

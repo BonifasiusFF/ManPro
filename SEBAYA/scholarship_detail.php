@@ -165,6 +165,16 @@ require_once __DIR__ . '/includes/header.php';
                             </span>
                         </div>
                     </div>
+
+                    <div class="d-flex align-items-center gap-3 p-3 bg-light rounded-4">
+                        <div class="rounded-circle bg-info-subtle text-info p-3 d-flex"><i class="bi bi-megaphone-fill fs-4"></i></div>
+                        <div>
+                            <small class="text-muted d-block">Tanggal Pengumuman</small>
+                            <span class="fw-bold text-dark">
+                                <?= !empty($scholarship['tanggal_pengumuman']) ? format_date($scholarship['tanggal_pengumuman']) : 'Menunggu Konfirmasi' ?>
+                            </span>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Action Button -->

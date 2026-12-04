@@ -110,8 +110,11 @@ require_once __DIR__ . '/../includes/header.php';
                                         <td>
                                             <div class="small fw-semibold"><?= format_date($item['tanggal_buka']) ?></div>
                                             <div class="small text-muted">s.d. <?= format_date($item['tanggal_tutup']) ?></div>
+                                            <div class="small text-primary mt-1">
+                                                <i class="bi bi-megaphone me-1"></i>Pengumuman: <?= !empty($item['tanggal_pengumuman']) ? format_date($item['tanggal_pengumuman']) : '-' ?>
+                                            </div>
                                             <?php if ($isClosed): ?>
-                                                <span class="badge bg-secondary-subtle text-secondary small">Telah Lewat</span>
+                                                <span class="badge bg-secondary-subtle text-secondary small mt-1">Telah Lewat</span>
                                             <?php endif; ?>
                                         </td>
                                         <td>
