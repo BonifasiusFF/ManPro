@@ -1,3 +1,0 @@
-# Deny direct access to uploaded documents for security compliance (BR-10)
-Deny from all
-
