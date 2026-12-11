@@ -23,6 +23,9 @@ function current_user(): ?array {
 }
 
 function login_user(array $user): void {
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
     $_SESSION['user_id']       = $user['id'];
     $_SESSION['user_nama']     = $user['nama_lengkap'];
     $_SESSION['user_email']    = $user['email'];
